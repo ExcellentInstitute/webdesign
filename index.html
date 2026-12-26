@@ -305,12 +305,110 @@
             .playground-tab { padding: 10px 15px; font-size: 0.85rem; }
         }
 
+        /* --- DEEP MODE UI & LIVE SANDBOX --- */
+        .deep-controls-bar {
+            background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+            padding: 16px 20px; margin-bottom: 24px; box-shadow: var(--shadow-sm);
+            display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+        }
+        .deep-track-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+        .track-pill {
+            padding: 6px 14px; border-radius: 20px; border: 1px solid var(--border);
+            background: var(--background); color: var(--text-muted); font-size: 0.85rem;
+            font-weight: 700; cursor: pointer; transition: all 0.2s;
+        }
+        .track-pill:hover { border-color: var(--primary); color: var(--primary); }
+        .track-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+        .track-pill.html.active { background: #ea580c; border-color: #ea580c; }
+        .track-pill.css.active { background: #0284c7; border-color: #0284c7; }
+        .track-pill.js.active { background: #ca8a04; border-color: #ca8a04; }
+
+        .deep-select {
+            flex: 1; min-width: 220px; padding: 10px 14px; border-radius: 8px;
+            border: 1px solid var(--border); background: var(--background);
+            color: var(--text-main); font-size: 0.95rem; font-weight: 600;
+            font-family: inherit; outline: none; cursor: pointer;
+        }
+        .deep-select:focus { border-color: var(--primary); }
+        .deep-progress-badge {
+            background: #dcfce7; color: #166534; padding: 6px 12px; border-radius: 20px;
+            font-size: 0.85rem; font-weight: 700; white-space: nowrap;
+        }
+        .deep-track-tag {
+            display: inline-block; padding: 4px 12px; border-radius: 20px;
+            font-size: 0.8rem; font-weight: 700; margin-bottom: 10px; letter-spacing: 0.03em;
+        }
+        .deep-track-tag.HTML { background: #ffedd5; color: #c2410c; }
+        .deep-track-tag.CSS { background: #e0f2fe; color: #0369a1; }
+        .deep-track-tag.JS { background: #fef9c3; color: #a16207; }
+
+        .deep-code-editor {
+            width: 100%; height: 270px; background: var(--code-bg); color: #e2e8f0;
+            border: none; outline: none; resize: vertical; padding: 18px;
+            font-family: 'Consolas', 'Courier New', monospace; font-size: 0.98rem;
+            line-height: 1.6; tab-size: 2; display: block;
+        }
+        .deep-pg-actions {
+            display: flex; align-items: center; gap: 6px; margin-left: auto; padding: 6px 10px;
+        }
+        .deep-pg-btn {
+            background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);
+            color: #e2e8f0; padding: 6px 12px; border-radius: 6px; font-size: 0.82rem;
+            font-weight: 600; cursor: pointer; transition: 0.2s; font-family: inherit;
+        }
+        .deep-pg-btn:hover { background: rgba(255,255,255,0.2); color: #fff; }
+        .deep-pg-btn.run-btn { background: #10b981; border-color: #10b981; color: #fff; }
+        .deep-pg-btn.run-btn:hover { background: #059669; }
+
+        .deep-quiz-box {
+            background: #f8fafc; border: 1px solid var(--border); border-radius: 12px;
+            padding: 24px; margin-top: 24px;
+        }
+        .deep-quiz-box h4 { margin: 0 0 12px 0; color: var(--primary); font-size: 1.15rem; }
+        .deep-quiz-q { font-size: 1.05rem; font-weight: 600; color: var(--text-main); margin-bottom: 14px; line-height: 1.5; }
+        .deep-quiz-opt {
+            display: block; width: 100%; text-align: left; padding: 12px 16px;
+            margin-bottom: 8px; border-radius: 8px; border: 1px solid var(--border);
+            background: var(--surface); color: var(--text-main); font-size: 0.98rem;
+            font-family: inherit; cursor: pointer; transition: all 0.2s;
+        }
+        .deep-quiz-opt:hover:not(:disabled) { border-color: var(--primary); background: var(--primary-light); }
+        .deep-quiz-opt.correct { background: #dcfce7 !important; border-color: #16a34a !important; color: #14532d !important; font-weight: 700; }
+        .deep-quiz-opt.wrong { background: #fee2e2 !important; border-color: #dc2626 !important; color: #7f1d1d !important; }
+        .deep-quiz-feedback {
+            margin-top: 12px; padding: 12px 16px; border-radius: 8px;
+            font-size: 0.95rem; line-height: 1.5; display: none;
+        }
+        .deep-quiz-feedback.show { display: block; }
+        .deep-quiz-feedback.ok { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+        .deep-quiz-feedback.err { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+
+        .deep-nav-footer {
+            display: flex; justify-content: space-between; align-items: center;
+            gap: 12px; margin-top: 28px; flex-wrap: wrap;
+        }
+        .deep-nav-btn {
+            padding: 12px 22px; border-radius: 8px; border: 1px solid var(--border);
+            background: var(--surface); color: var(--text-main); font-weight: 700;
+            font-size: 0.95rem; cursor: pointer; font-family: inherit; transition: 0.2s;
+        }
+        .deep-nav-btn:hover:not(:disabled) { border-color: var(--primary); color: var(--primary); }
+        .deep-nav-btn.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+        .deep-nav-btn.primary:hover:not(:disabled) { background: #4338ca; color: #fff; }
+        .deep-nav-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+        .deep-mod-label {
+            font-size: 0.72rem; text-transform: uppercase; font-weight: 700;
+            color: var(--primary); margin: 12px 0 4px 10px; letter-spacing: 0.04em;
+        }
+        .deep-lesson-btn { font-size: 0.88rem; padding: 9px 14px; }
+        .deep-lesson-btn.done { color: #059669; }
+
         /* --- Perfect Print & PDF Export Styling --- */
         @media print {
             * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; color-adjust: exact !important; }
 
             body, .main-container { height: auto; overflow: visible; display: block; background-color: transparent !important; }
-            .sidebar, .header, .action-btns, .dashboard-grid, .hero, .copy-btn { display: none !important; }
+            .sidebar, .header, .action-btns, .dashboard-grid, .hero, .copy-btn, .deep-controls-bar, .deep-pg-actions, .deep-quiz-box, .deep-nav-footer { display: none !important; }
             .content-area { padding: 0; cursor: auto; background-color: transparent !important; }
             .content-wrapper { margin: 0; padding: 0; box-shadow: none; border: none; max-width: 100%; background: transparent !important; }
             
@@ -388,7 +486,8 @@
     </div>
 
     <!-- Link to Content Data -->
-    <script src="pgdca-web-data.js"></script>
+    <script src="pgdca-web-data.js?v=1"></script>
+    <script src="web-deep-data.js?v=1"></script>
     
     <!-- Application Logic -->
     <script>
@@ -405,6 +504,25 @@
         }
 
         // 1. Initialize Application
+        function renderNotesSidebar() {
+            navContainer.innerHTML = '';
+            webBookData.forEach((chapter, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'nav-btn note-nav-btn';
+
+                if (chapter.isDeepMode) {
+                    btn.style.cssText = 'margin-top: 6px; background: var(--primary-light); color: var(--primary); font-weight: 700;';
+                    btn.innerHTML = isPgdcaUnlocked ? '🚀 Deep Mode' : '🔒 Deep Mode';
+                } else {
+                    let displayIcon = isPgdcaUnlocked ? '💻' : '🔒';
+                    btn.innerHTML = `${displayIcon} ${chapter.title.split(':')[0]}`;
+                }
+
+                btn.onclick = () => loadContent(index, btn);
+                navContainer.appendChild(btn);
+            });
+        }
+
         function initApp() {
             if (isMobileApp()) {
                 isPgdcaUnlocked = true;
@@ -413,18 +531,26 @@
                 contentDisplay.innerHTML = `<h2 style="color:red; text-align:center; padding:50px;">Awaiting pgdca-web-data.js File...</h2>`;
                 return;
             }
-            
-            webBookData.forEach((chapter, index) => {
-                const btn = document.createElement('button');
-                btn.className = 'nav-btn note-nav-btn';
-                
-                let displayIcon = isPgdcaUnlocked ? '💻' : '🔒';
-                
-                btn.innerHTML = `${displayIcon} ${chapter.title.split(':')[0]}`; 
-                btn.onclick = () => loadContent(index, btn);
-                navContainer.appendChild(btn);
+
+            // Attach Deep Mode flag at runtime (keeps pgdca-web-data.js clean for mobile app extractor)
+            webBookData.forEach(ch => {
+                if (ch.id === 'module7') ch.isDeepMode = true;
             });
-            
+
+            buildDeepIndex();
+            renderNotesSidebar();
+
+            // When opened with ?chapter=N (like ?chapter=6 from Mobile App), open it directly
+            const chParam = new URLSearchParams(window.location.search).get('chapter');
+            if (chParam !== null && chParam !== '') {
+                const chIdx = parseInt(chParam, 10);
+                if (!isNaN(chIdx) && (webBookData[chIdx] || chIdx >= 6)) {
+                    const btns = document.querySelectorAll('.note-nav-btn');
+                    loadContent(chIdx, btns[chIdx] || null);
+                    return;
+                }
+            }
+
             loadEntryScreen();
         }
 
@@ -461,6 +587,10 @@
 
         // 4. Load Dashboard (Home Grid)
         function loadDashboard() {
+            if (currentMode === 'deep') {
+                currentMode = 'notes';
+                renderNotesSidebar();
+            }
             document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
             document.getElementById('home-btn').classList.add('active');
 
@@ -475,14 +605,17 @@
             if (typeof webBookData !== 'undefined') {
                 webBookData.forEach((chapter, index) => {
                     let isLocked = !isPgdcaUnlocked;
-                    let icon = isLocked ? '🔒' : '💻';
+                    let icon = isLocked ? '🔒' : (chapter.isDeepMode ? '🚀' : '💻');
                     let lockedText = isLocked ? '<span style="color:#ef4444; font-size:0.9rem;"> (Locked)</span>' : '';
+                    let subtitle = chapter.isDeepMode
+                        ? `${flatDeepLessons.length || 72} Live HTML, CSS & JS Lessons`
+                        : `${chapter.topics.length} Interactive Topics`;
                     
                     html += `
                         <div class="module-card" onclick="document.querySelectorAll('.note-nav-btn')[${index}].click()">
                             <div class="card-icon">${icon}</div>
                             <h3>${chapter.title}${lockedText}</h3>
-                            <span>${chapter.topics.length} Interactive Topics</span>
+                            <span>${subtitle}</span>
                         </div>`;
                 });
             }
@@ -532,6 +665,17 @@
             }
 
             const chapter = webBookData[index];
+
+            // Module 7 (index 6) or any deep-module index (>= 6) opens Deep Mode directly
+            if ((chapter && chapter.isDeepMode) || (!chapter && index >= 6 && typeof webDeepData !== 'undefined')) {
+                if (currentMode !== 'deep') toggleStudyMode();
+                if (index > 6 && flatDeepLessons.length) {
+                    const targetLesson = flatDeepLessons.findIndex(l => l.mIdx === (index - 7));
+                    if (targetLesson !== -1) loadDeepLesson(targetLesson);
+                }
+                return;
+            }
+            if (!chapter) return;
             
             let htmlContent = `
             <div class="content-wrapper">
@@ -661,11 +805,7 @@
             
             if (input === "PGDCA") {
                 isPgdcaUnlocked = true;
-                
-                document.querySelectorAll('.note-nav-btn').forEach((btn) => {
-                    btn.innerHTML = btn.innerHTML.replace('🔒', '💻');
-                });
-                
+                renderNotesSidebar();
                 const btn = document.querySelectorAll('.note-nav-btn')[index];
                 loadContent(index, btn); 
             } else {
@@ -673,11 +813,350 @@
             }
         }
 
+        // ==========================================
+        // 7. DEEP MODE ENGINE (HTML5, CSS3 & JS)
+        // ==========================================
+        let currentMode = 'notes';
+        let activeTrackFilter = 'ALL';
+        let flatDeepLessons = [];
+        let currentDeepIdx = 0;
+        let completedDeepLessons = new Set(JSON.parse(localStorage.getItem('web_deep_completed') || '[]'));
+
+        function buildDeepIndex() {
+            flatDeepLessons = [];
+            if (typeof webDeepData === 'undefined') return;
+            webDeepData.forEach((mod, mIdx) => {
+                mod.lessons.forEach((lesson, lIdx) => {
+                    flatDeepLessons.push({
+                        flatIdx: flatDeepLessons.length,
+                        mIdx,
+                        lIdx,
+                        moduleTitle: mod.moduleTitle,
+                        track: mod.track || lesson.track || 'HTML',
+                        lesson
+                    });
+                });
+            });
+        }
+
+        function saveDeepProgress() {
+            localStorage.setItem('web_deep_completed', JSON.stringify(Array.from(completedDeepLessons)));
+        }
+
+        function toggleStudyMode() {
+            if (currentMode === 'notes') {
+                currentMode = 'deep';
+                renderDeepSidebar();
+                loadDeepLesson(currentDeepIdx);
+            } else {
+                currentMode = 'notes';
+                renderNotesSidebar();
+                loadDashboard();
+            }
+        }
+
+        function setTrackFilter(track) {
+            activeTrackFilter = track;
+            renderDeepSidebar();
+            const firstMatch = flatDeepLessons.find(item => track === 'ALL' || item.track === track);
+            if (firstMatch) loadDeepLesson(firstMatch.flatIdx);
+        }
+
+        function renderDeepSidebar() {
+            navContainer.innerHTML = '';
+
+            const backBtn = document.createElement('button');
+            backBtn.className = 'nav-btn';
+            backBtn.style.cssText = 'background: #f1f5f9; color: var(--text-main); font-weight: 700; margin-bottom: 8px;';
+            backBtn.innerHTML = '⬅️ Back to Quick Notes';
+            backBtn.onclick = () => toggleStudyMode();
+            navContainer.appendChild(backBtn);
+
+            if (typeof webDeepData === 'undefined' || webDeepData.length === 0) return;
+
+            webDeepData.forEach((mod, mIdx) => {
+                if (activeTrackFilter !== 'ALL' && mod.track !== activeTrackFilter) return;
+
+                const modLabel = document.createElement('div');
+                modLabel.className = 'deep-mod-label';
+                modLabel.textContent = mod.moduleTitle;
+                navContainer.appendChild(modLabel);
+
+                mod.lessons.forEach((lesson, lIdx) => {
+                    const entry = flatDeepLessons.find(x => x.mIdx === mIdx && x.lIdx === lIdx);
+                    if (!entry) return;
+                    const isDone = completedDeepLessons.has(entry.flatIdx);
+                    const btn = document.createElement('button');
+                    btn.className = 'nav-btn deep-lesson-btn' + (entry.flatIdx === currentDeepIdx ? ' active' : '') + (isDone ? ' done' : '');
+                    btn.innerHTML = `${isDone ? '✅' : '📘'} ${lesson.title}`;
+                    btn.onclick = () => loadDeepLesson(entry.flatIdx);
+                    navContainer.appendChild(btn);
+                });
+            });
+        }
+
+        function buildDropdownOptions() {
+            if (typeof webDeepData === 'undefined') return '';
+            let opts = '';
+            webDeepData.forEach((mod, mIdx) => {
+                if (activeTrackFilter !== 'ALL' && mod.track !== activeTrackFilter) return;
+                opts += `<optgroup label="${escapeHtml(mod.moduleTitle)}">`;
+                mod.lessons.forEach((lesson, lIdx) => {
+                    const entry = flatDeepLessons.find(x => x.mIdx === mIdx && x.lIdx === lIdx);
+                    if (!entry) return;
+                    const doneMark = completedDeepLessons.has(entry.flatIdx) ? '✅ ' : '';
+                    const sel = entry.flatIdx === currentDeepIdx ? 'selected' : '';
+                    opts += `<option value="${entry.flatIdx}" ${sel}>${doneMark}${entry.flatIdx + 1}. ${escapeHtml(lesson.title)}</option>`;
+                });
+                opts += `</optgroup>`;
+            });
+            return opts;
+        }
+
+        function loadDeepLesson(flatIdx) {
+            if (typeof webDeepData === 'undefined' || flatDeepLessons.length === 0) {
+                contentDisplay.innerHTML = `
+                <div class="content-wrapper allow-select">
+                    <div class="topic-card" style="text-align:center; padding:50px;">
+                        <h3>Awaiting web-deep-data.js</h3>
+                        <p class="topic-text">Create <code>web-deep-data.js</code> in the same folder to load the 72 interactive HTML, CSS &amp; JavaScript lessons.</p>
+                    </div>
+                </div>`;
+                return;
+            }
+
+            currentDeepIdx = Math.max(0, Math.min(flatIdx, flatDeepLessons.length - 1));
+            const item = flatDeepLessons[currentDeepIdx];
+            const lesson = item.lesson;
+            const track = item.track;
+            const isDone = completedDeepLessons.has(currentDeepIdx);
+            const defaultTab = lesson.defaultTab || (track === 'CSS' ? 'css' : track === 'JS' ? 'js' : 'html');
+
+            // Update sidebar active highlight
+            renderDeepSidebar();
+
+            let html = `
+            <div class="content-wrapper allow-select">
+                <div class="deep-controls-bar">
+                    <div class="deep-track-pills">
+                        <button class="track-pill ${activeTrackFilter === 'ALL' ? 'active' : ''}" onclick="setTrackFilter('ALL')">All (${flatDeepLessons.length})</button>
+                        <button class="track-pill html ${activeTrackFilter === 'HTML' ? 'active' : ''}" onclick="setTrackFilter('HTML')">HTML</button>
+                        <button class="track-pill css ${activeTrackFilter === 'CSS' ? 'active' : ''}" onclick="setTrackFilter('CSS')">CSS</button>
+                        <button class="track-pill js ${activeTrackFilter === 'JS' ? 'active' : ''}" onclick="setTrackFilter('JS')">JS</button>
+                    </div>
+                    <select class="deep-select" onchange="loadDeepLesson(parseInt(this.value, 10))">
+                        ${buildDropdownOptions()}
+                    </select>
+                    <div class="deep-progress-badge">✅ ${completedDeepLessons.size} / ${flatDeepLessons.length}</div>
+                </div>
+
+                <div class="chapter-header">
+                    <span class="deep-track-tag ${track}">${track} • ${escapeHtml(item.moduleTitle)}</span>
+                    <h1>${currentDeepIdx + 1}. ${escapeHtml(lesson.title)}</h1>
+                </div>
+
+                <div class="topic-card">
+                    <h3>Concept &amp; Syntax</h3>
+                    <div class="topic-text">${lesson.explanation}</div>`;
+
+            if (lesson.playground) {
+                html += `
+                    <div class="code-playground" id="deep-playground">
+                        <div class="playground-tabs">
+                            <button class="playground-tab ${defaultTab === 'html' ? 'active' : ''}" id="dtab-html" onclick="switchDeepTab('html')">HTML</button>
+                            <button class="playground-tab ${defaultTab === 'css' ? 'active' : ''}" id="dtab-css" onclick="switchDeepTab('css')">CSS</button>
+                            <button class="playground-tab ${defaultTab === 'js' ? 'active' : ''}" id="dtab-js" onclick="switchDeepTab('js')">JS</button>
+                            <div class="deep-pg-actions">
+                                <button class="deep-pg-btn" onclick="copyDeepCode(this)">📋 Copy</button>
+                                <button class="deep-pg-btn" onclick="resetDeepPlayground()">↺ Reset</button>
+                                <button class="deep-pg-btn run-btn" id="dtab-preview" onclick="runDeepPlayground()">▶ Run / Preview</button>
+                            </div>
+                        </div>
+                        <div class="playground-panels">
+                            <div class="code-panel ${defaultTab === 'html' ? 'active' : ''}" id="dpanel-html" style="padding:0;">
+                                <textarea class="deep-code-editor" id="deditor-html" spellcheck="false">${escapeHtml(lesson.playground.html || '')}</textarea>
+                            </div>
+                            <div class="code-panel ${defaultTab === 'css' ? 'active' : ''}" id="dpanel-css" style="padding:0;">
+                                <textarea class="deep-code-editor" id="deditor-css" spellcheck="false">${escapeHtml(lesson.playground.css || '')}</textarea>
+                            </div>
+                            <div class="code-panel ${defaultTab === 'js' ? 'active' : ''}" id="dpanel-js" style="padding:0;">
+                                <textarea class="deep-code-editor" id="deditor-js" spellcheck="false">${escapeHtml(lesson.playground.js || '')}</textarea>
+                            </div>
+                            <iframe class="preview-iframe" id="dpanel-preview"></iframe>
+                        </div>
+                    </div>`;
+            }
+
+            if (lesson.proTip) {
+                html += `
+                    <div class="shortcut-box">
+                        <strong>💡 Pro-Tip:</strong> <span>${lesson.proTip}</span>
+                    </div>`;
+            }
+
+            if (lesson.quiz) {
+                html += `
+                    <div class="deep-quiz-box">
+                        <h4>🧠 Quick Check</h4>
+                        <div class="deep-quiz-q">${lesson.quiz.question}</div>
+                        <div id="deep-quiz-options">
+                            ${lesson.quiz.options.map((opt, idx) => `<button class="deep-quiz-opt" onclick="checkDeepQuiz(${idx})">${String.fromCharCode(65 + idx)}. ${escapeHtml(opt)}</button>`).join('')}
+                        </div>
+                        <div class="deep-quiz-feedback" id="deep-quiz-feedback"></div>
+                    </div>`;
+            }
+
+            html += `
+                    <div class="deep-nav-footer">
+                        <button class="deep-nav-btn" onclick="loadDeepLesson(${currentDeepIdx - 1})" ${currentDeepIdx === 0 ? 'disabled' : ''}>← Previous Lesson</button>
+                        <button class="deep-nav-btn" onclick="toggleLessonComplete(${currentDeepIdx})">${isDone ? '✅ Completed' : '☑️ Mark Complete'}</button>
+                        <button class="deep-nav-btn primary" onclick="loadDeepLesson(${currentDeepIdx + 1})" ${currentDeepIdx === flatDeepLessons.length - 1 ? 'disabled' : ''}>Next Lesson →</button>
+                    </div>
+                </div>
+            </div>`;
+
+            contentDisplay.innerHTML = html;
+            contentDisplay.scrollTop = 0;
+
+            if (window.innerWidth <= 768) {
+                sidebar.classList.add('collapsed');
+            }
+        }
+
+        let currentDeepTab = 'html';
+
+        window.switchDeepTab = function(tab) {
+            currentDeepTab = tab;
+            ['html', 'css', 'js'].forEach(t => {
+                const tb = document.getElementById(`dtab-${t}`);
+                const pn = document.getElementById(`dpanel-${t}`);
+                if (tb) tb.classList.toggle('active', t === tab);
+                if (pn) pn.classList.toggle('active', t === tab);
+            });
+            const prevFrame = document.getElementById('dpanel-preview');
+            if (prevFrame) prevFrame.classList.remove('active');
+        };
+
+        window.runDeepPlayground = function() {
+            const htmlCode = document.getElementById('deditor-html')?.value || '';
+            const cssCode = document.getElementById('deditor-css')?.value || '';
+            const jsCode = (document.getElementById('deditor-js')?.value || '').replace(/<\/script>/gi, '<\\/script>');
+
+            ['html', 'css', 'js'].forEach(t => {
+                document.getElementById(`dtab-${t}`)?.classList.remove('active');
+                document.getElementById(`dpanel-${t}`)?.classList.remove('active');
+            });
+
+            const iframe = document.getElementById('dpanel-preview');
+            if (!iframe) return;
+            iframe.classList.add('active');
+
+            iframe.srcdoc = `<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+  body { font-family: 'Inter', sans-serif; padding: 14px; margin: 0; color: #0f172a; }
+  ${cssCode}
+</style>
+</head>
+<body>
+${htmlCode}
+<script>
+(function(){
+  var origLog = console.log;
+  var box = null;
+  function show(args, isErr) {
+    if (!box) {
+      box = document.createElement('div');
+      box.style.cssText = 'margin-top:14px;padding:10px 14px;background:#0f172a;color:#38bdf8;font-family:Consolas,monospace;font-size:13px;border-radius:8px;white-space:pre-wrap;line-height:1.5;';
+      box.innerHTML = '<div style="color:#94a3b8;font-size:11px;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.5px;">Console Output</div>';
+      document.body.appendChild(box);
+    }
+    var line = document.createElement('div');
+    if (isErr) line.style.color = '#f87171';
+    line.textContent = '> ' + Array.prototype.map.call(args, function(a){
+      try { return typeof a === 'object' && a !== null ? JSON.stringify(a) : String(a); }
+      catch(e) { return String(a); }
+    }).join(' ');
+    box.appendChild(line);
+  }
+  console.log = function(){ origLog.apply(console, arguments); show(arguments, false); };
+  window.onerror = function(msg){ show(['Error: ' + msg], true); };
+})();
+<\/script>
+<script>
+try {
+${jsCode}
+} catch(err) {
+  console.log('Error: ' + err.message);
+}
+<\/script>
+</body>
+</html>`;
+        };
+
+        window.resetDeepPlayground = function() {
+            const lesson = flatDeepLessons[currentDeepIdx]?.lesson;
+            if (!lesson || !lesson.playground) return;
+            document.getElementById('deditor-html').value = lesson.playground.html || '';
+            document.getElementById('deditor-css').value = lesson.playground.css || '';
+            document.getElementById('deditor-js').value = lesson.playground.js || '';
+            const prevFrame = document.getElementById('dpanel-preview');
+            if (prevFrame && prevFrame.classList.contains('active')) {
+                runDeepPlayground();
+            }
+        };
+
+        window.copyDeepCode = function(btn) {
+            const activePanel = document.querySelector('#deep-playground .code-panel.active textarea');
+            const textToCopy = activePanel
+                ? activePanel.value
+                : (document.getElementById(`deditor-${currentDeepTab}`)?.value || '');
+            navigator.clipboard.writeText(textToCopy).then(() => {
+                const orig = btn.innerHTML;
+                btn.innerHTML = '✅ Copied!';
+                setTimeout(() => { btn.innerHTML = orig; }, 1800);
+            });
+        };
+
+        window.checkDeepQuiz = function(selectedIdx) {
+            const lesson = flatDeepLessons[currentDeepIdx]?.lesson;
+            if (!lesson || !lesson.quiz) return;
+            const opts = document.querySelectorAll('#deep-quiz-options .deep-quiz-opt');
+            const fb = document.getElementById('deep-quiz-feedback');
+            const isCorrect = selectedIdx === lesson.quiz.answer;
+
+            opts.forEach((btn, idx) => {
+                btn.disabled = true;
+                if (idx === lesson.quiz.answer) btn.classList.add('correct');
+                else if (idx === selectedIdx) btn.classList.add('wrong');
+            });
+
+            fb.className = 'deep-quiz-feedback show ' + (isCorrect ? 'ok' : 'err');
+            fb.innerHTML = (isCorrect ? '✅ <strong>Correct!</strong> ' : '❌ <strong>Not quite.</strong> ') + lesson.quiz.explanation;
+
+            if (isCorrect) {
+                completedDeepLessons.add(currentDeepIdx);
+                saveDeepProgress();
+                const badge = document.querySelector('.deep-progress-badge');
+                if (badge) badge.textContent = `✅ ${completedDeepLessons.size} / ${flatDeepLessons.length}`;
+                renderDeepSidebar();
+            }
+        };
+
+        window.toggleLessonComplete = function(flatIdx) {
+            if (completedDeepLessons.has(flatIdx)) completedDeepLessons.delete(flatIdx);
+            else completedDeepLessons.add(flatIdx);
+            saveDeepProgress();
+            loadDeepLesson(flatIdx);
+        };
+
         // Drag-to-Scroll Logic
         let isDown = false, startY, scrollTop;
 
         contentDisplay.addEventListener('mousedown', (e) => {
-            if(e.target.closest('.module-card') || e.target.closest('.code-playground') || e.target.tagName === 'INPUT' || e.target.tagName === 'BUTTON') return;
+            if(e.target.closest('.module-card') || e.target.closest('.code-playground') || e.target.closest('.deep-controls-bar') || e.target.closest('.deep-quiz-box') || e.target.tagName === 'INPUT' || e.target.tagName === 'BUTTON' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;
             isDown = true;
             startY = e.pageY - contentDisplay.offsetTop;
             scrollTop = contentDisplay.scrollTop;
