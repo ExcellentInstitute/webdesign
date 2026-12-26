@@ -6,9 +6,11 @@
         function isMobileApp() {
             const search = window.location.search || '';
             const hash = window.location.hash || '';
+            const ua = navigator.userAgent || '';
             const detected = !!(
                 window.isExcellentMobileApp ||
                 sessionStorage.getItem('excellent_mobile_app') === 'true' ||
+                /\bwv\b|flutter/i.test(ua) ||
                 hash.includes('admin') ||
                 search.includes('target=') ||
                 search.includes('chapter=') ||
@@ -531,8 +533,28 @@
         }
         .acc-group.open .acc-body { display: flex; }
 
-        .deep-lesson-btn { font-size: 0.84rem; padding: 8px 10px; font-weight: 500; }
+        .sub-nav-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+            padding: 8px 10px;
+            border: none;
+            background: transparent;
+            text-align: left;
+            font-size: 0.84rem;
+            font-weight: 500;
+            color: var(--text-body);
+            cursor: pointer;
+            border-radius: 8px;
+            transition: background 0.15s, color 0.15s;
+            line-height: 1.35;
+            font-family: inherit;
+        }
+        .sub-nav-btn:hover { background: var(--background); color: var(--text-main); }
+        .sub-nav-btn.active { background: var(--accent); color: #ffffff; font-weight: 600; }
         .deep-lesson-btn.done:not(.active) { color: var(--accent); }
+
 
         /* =========================================
            3. CONTENT AREA & CARDS
@@ -1147,7 +1169,7 @@
         <div id="drawer-backdrop" class="drawer-backdrop" onclick="closeMobileDrawer()"></div>
 
         <!-- Sidebar (Fixed left on Computer / Slide-over Drawer on Mobile) -->
-        <aside class="sidebar" id="main-sidebar">
+        <div class="sidebar" id="main-sidebar">
             <div class="sidebar-header-mobile">
                 <span id="drawer-title">📚 Course Menu</span>
                 <button class="icon-btn" onclick="closeMobileDrawer()" aria-label="Close Menu">✕</button>
@@ -1156,17 +1178,17 @@
             <div class="sidebar-scroll">
                 <div class="nav-label" id="sidebar-label">Course Modules</div>
                 <button class="nav-btn active" onclick="loadDashboard()" id="home-btn">🏠 Dashboard</button>
-                <div id="nav-container"></div>
+                <div id="nav-container" style="display: flex; flex-direction: column; gap: 4px;"></div>
             </div>
 
             <div class="sidebar-footer-mobile">
                 <button class="top-pill-btn secondary" style="flex:1; justify-content:center;" onclick="closeMobileDrawer(); window.print();">🖨️ Print / PDF</button>
                 <button class="top-pill-btn" style="flex:1; justify-content:center;" onclick="closeMobileDrawer(); toggleStudyMode();" id="drawer-mode-btn">🚀 Deep Mode</button>
             </div>
-        </aside>
+        </div>
 
         <!-- Content Display Area -->
-        <main class="content-area" id="content-display"></main>
+        <div class="content-area" id="content-display"></div>
     </div>
 
     <!-- Course Content Data Files -->
@@ -1192,10 +1214,105 @@
         let pendingUnlockAction = null;
         let completedDeepLessons = new Set(JSON.parse(localStorage.getItem('web_deep_completed') || '[]'));
 
-        // Universal Data Hook for Flutter Offline PDF Builder
-        function getCourseData() {
-            return typeof webBookData !== 'undefined' ? webBookData : null;
+        function stripHtmlForApp(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/<br\s*\/?>/gi, '\n')
+                .replace(/<\/(p|div|li|tr)>/gi, '\n')
+                .replace(/<[^>]+>/g, '')
+                .replace(/&lt;/g, '<')
+                .replace(/&gt;/g, '>')
+                .replace(/&amp;/g, '&')
+                .replace(/&quot;/g, '"')
+                .replace(/&#39;/g, "'")
+                .replace(/&nbsp;/g, ' ')
+                .replace(/\n{3,}/g, '\n\n')
+                .trim();
         }
+
+        function formatInteractiveCodeForApp(codeObj) {
+            if (!codeObj) return '';
+            const parts = [];
+            if (codeObj.html && codeObj.html.trim()) parts.push(`<!-- HTML -->\n${codeObj.html.trim()}`);
+            if (codeObj.css && codeObj.css.trim()) parts.push(`/* CSS */\n${codeObj.css.trim()}`);
+            if (codeObj.js && codeObj.js.trim()) parts.push(`// JavaScript\n${codeObj.js.trim()}`);
+            return parts.join('\n\n');
+        }
+
+        function buildDeepModule7() {
+            if (typeof webDeepData === 'undefined' || !Array.isArray(webDeepData) || !webDeepData.length) return null;
+            const allTopics = [];
+
+            webDeepData.forEach(mod => {
+                (mod.lessons || []).forEach(lesson => {
+                    const textParts = [];
+                    if (lesson.explanation) textParts.push(stripHtmlForApp(lesson.explanation));
+                    if (lesson.proTip) textParts.push(`Pro Tip: ${stripHtmlForApp(lesson.proTip)}`);
+                    if (lesson.quiz) {
+                        const q = lesson.quiz;
+                        let qText = `Practice Check: ${stripHtmlForApp(q.question)}`;
+                        if (q.options && q.options[q.answer] !== undefined) {
+                            qText += `\nAnswer: ${stripHtmlForApp(q.options[q.answer])}`;
+                        }
+                        if (q.explanation) qText += ` — ${stripHtmlForApp(q.explanation)}`;
+                        textParts.push(qText);
+                    }
+
+                    const combinedCode = formatInteractiveCodeForApp(lesson.playground);
+                    allTopics.push({
+                        heading: `[${mod.moduleTitle}] ${lesson.title}`,
+                        text: textParts.join('\n\n'),
+                        codeSnippet: combinedCode,
+                        shortcut: combinedCode
+                    });
+                });
+            });
+
+            return {
+                id: "module7",
+                title: "Deep Mode: Interactive HTML, CSS & JS Course",
+                isDeepMode: true,
+                topics: allTopics
+            };
+        }
+
+        // Hydrate Module 7 ("Deep Mode") inside webBookData with all 72 lessons from web-deep-data.js
+        // Ensures SecurePdfViewer's Save Offline PDF builder gets all 72 lessons at getCourseData()[6]
+        if (typeof webBookData !== 'undefined' && Array.isArray(webBookData)) {
+            const deepChapter = buildDeepModule7();
+            if (deepChapter) {
+                const existingIdx = webBookData.findIndex(ch => ch.id === 'module7' || ch.isDeepMode);
+                if (existingIdx !== -1) {
+                    webBookData[existingIdx] = { ...webBookData[existingIdx], ...deepChapter };
+                } else {
+                    webBookData.push(deepChapter);
+                }
+            }
+            window.webBookData = webBookData;
+            window.webDeepData = typeof webDeepData !== 'undefined' ? webDeepData : [];
+        }
+
+        // Universal Data Hook for Flutter App & Offline PDF Builder (automatically includes Module 7 Deep Mode)
+        function getCourseData() {
+            if (typeof webBookData === 'undefined') return null;
+            return webBookData.map(ch => ({
+                ...ch,
+                topics: (ch.topics || []).map(t => {
+                    const codeText = t.codeSnippet || formatInteractiveCodeForApp(t.interactiveCode);
+                    const tipText = stripHtmlForApp(t.shortcut || '');
+                    const combinedShortcut = codeText && tipText && tipText !== codeText
+                        ? `${tipText}\n\n${codeText}`
+                        : (codeText || tipText);
+                    return {
+                        ...t,
+                        text: stripHtmlForApp(t.text || ''),
+                        codeSnippet: codeText,
+                        shortcut: combinedShortcut
+                    };
+                })
+            }));
+        }
+
 
         function isMobileViewport() {
             return window.innerWidth <= 900;
@@ -1267,12 +1384,6 @@
                 document.body.dataset.chapterIndex = '';
                 document.body.dataset.chapterTitle = '';
                 document.title = 'Excellent Institute - Web Designing (PGDCA)';
-                try {
-                    if (window.location.protocol.startsWith('http')) {
-                        const suffix = isMobileApp() ? '#admin' : '';
-                        history.replaceState(null, '', window.location.pathname + suffix);
-                    }
-                } catch (e) {}
                 return;
             }
             document.body.dataset.view = info.mode;
@@ -1280,12 +1391,6 @@
             document.body.dataset.chapterIndex = String(info.index);
             document.body.dataset.chapterTitle = info.title || '';
             document.title = `${info.title} - Excellent Institute`;
-            try {
-                if (window.location.protocol.startsWith('http')) {
-                    const param = info.mode === 'deep' ? `?target=${encodeURIComponent(info.id)}` : `?chapter=${info.index}`;
-                    history.replaceState(null, '', `${window.location.pathname}${param}#${encodeURIComponent(info.id)}`);
-                }
-            } catch (e) {}
         }
 
         function updateChromeUI() {
@@ -1512,6 +1617,10 @@
         // 5. SIDEBAR RENDERERS (Notes & Accordion Deep Mode)
         // ==========================================
         function renderNotesSidebar() {
+            const homeBtn = document.getElementById('home-btn');
+            if (homeBtn) homeBtn.style.display = 'flex';
+            sidebar.classList.remove('deep-sidebar');
+
             navContainer.innerHTML = '';
             webBookData.forEach((chapter, index) => {
                 const btn = document.createElement('button');
@@ -1520,29 +1629,35 @@
                 btn.dataset.index = index;
                 btn.dataset.chapterId = chapter.id || '';
                 btn.dataset.chapterTitle = chapter.title || '';
-                btn.setAttribute('onclick', `loadContent(${index}, this)`);
 
                 if (chapter.isDeepMode) {
                     btn.style.cssText = 'margin-top:6px; background:var(--primary-light); color:var(--primary); font-weight:700;';
-                    btn.textContent = isPgdcaUnlocked ? '🚀 Module 7: Deep Mode (72)' : '🔒 Module 7: Deep Mode';
+                    btn.innerHTML = isPgdcaUnlocked ? '🚀 Deep Mode' : '🔒 Deep Mode';
                 } else {
                     const icon = isPgdcaUnlocked ? '💻' : '🔒';
-                    btn.textContent = `${icon} ${chapter.title}`;
+                    btn.innerHTML = `${icon} ${escapeHtml(chapter.title)}`;
                 }
 
+                btn.onclick = () => loadContent(index, btn);
                 navContainer.appendChild(btn);
             });
         }
 
         function renderDeepSidebar() {
+            const homeBtn = document.getElementById('home-btn');
+            if (homeBtn) {
+                homeBtn.classList.remove('active');
+                homeBtn.style.display = 'none';
+            }
+            sidebar.classList.add('deep-sidebar');
+
             navContainer.innerHTML = '';
-            document.getElementById('home-btn')?.classList.remove('active');
 
             const backBtn = document.createElement('button');
-            backBtn.className = 'nav-btn';
-            backBtn.style.cssText = 'background:var(--background); font-weight:700; margin-bottom:6px;';
+            backBtn.className = 'sub-nav-btn';
+            backBtn.style.cssText = 'background:var(--background); font-weight:700; margin-bottom:6px; color:var(--primary);';
             backBtn.textContent = '⬅️ Back to Quick Notes';
-            backBtn.setAttribute('onclick', 'openQuickNotes()');
+            backBtn.onclick = () => openQuickNotes();
             navContainer.appendChild(backBtn);
 
             if (typeof webDeepData === 'undefined' || webDeepData.length === 0) return;
@@ -1569,12 +1684,12 @@
                     if (!entry) return;
                     const isDone = completedDeepLessons.has(entry.flatIdx);
                     const btn = document.createElement('button');
-                    btn.id = 'nav-deep-' + entry.flatIdx;
-                    btn.className = 'nav-btn deep-lesson-btn' + (entry.flatIdx === currentDeepIdx ? ' active' : '') + (isDone ? ' done' : '');
+                    btn.id = 'deep-btn-' + entry.flatIdx;
+                    btn.className = 'sub-nav-btn deep-lesson-btn' + (entry.flatIdx === currentDeepIdx ? ' active' : '') + (isDone ? ' done' : '');
                     btn.dataset.lessonIndex = entry.flatIdx;
                     btn.dataset.chapterTitle = lesson.title;
-                    btn.setAttribute('onclick', `loadDeepLesson(${entry.flatIdx})`);
                     btn.textContent = `${isDone ? '✅' : '📘'} ${entry.flatIdx + 1}. ${lesson.title}`;
+                    btn.onclick = () => loadDeepLesson(entry.flatIdx);
                     body.appendChild(btn);
                 });
 
@@ -1653,7 +1768,7 @@
                 const cleanTitle = (chapter.title.split(':')[1] || chapter.title).trim();
 
                 html += `
-                    <div class="module-card" onclick="loadContent(${index})">
+                    <div class="module-card" onclick="document.querySelectorAll('.note-nav-btn')[${index}].click()">
                         <div class="module-card-top">
                             <span class="card-badge">${isLocked ? '🔒 Locked' : 'Module ' + num}</span>
                             <span style="font-size:0.8rem; color:var(--text-muted); font-weight:600;">${chapter.topics.length} Topics →</span>
@@ -1795,6 +1910,7 @@
             let htmlContent = `
             <div class="content-wrapper">
                 ${navRow('')}
+                <div class="note-section allow-select">
                 <div class="chapter-header">
                     <h1>${escapeHtml(chapter.title)}</h1>
                 </div>`;
@@ -1863,7 +1979,7 @@ ${(topic.interactiveCode.js || '').replace(/<\/script>/gi, '<\\/script>')}
                 htmlContent += `</div>`;
             });
 
-            htmlContent += `${navRow('bottom')}</div>`;
+            htmlContent += `</div>${navRow('bottom')}</div>`;
             contentDisplay.innerHTML = htmlContent;
 
             if (typeof scrollTopicIdx === 'number') {
@@ -1996,7 +2112,7 @@ ${(topic.interactiveCode.js || '').replace(/<\/script>/gi, '<\\/script>')}
             let html = `
             <div class="content-wrapper">
                 ${navBar('')}
-
+                <div class="note-section allow-select">
                 <div class="chapter-header">
                     <span class="deep-track-tag ${track}">${track} • ${escapeHtml(item.moduleTitle)}</span>
                     <h1>${currentDeepIdx + 1}. ${escapeHtml(lesson.title)}</h1>
@@ -2057,6 +2173,7 @@ ${(topic.interactiveCode.js || '').replace(/<\/script>/gi, '<\\/script>')}
             }
 
             html += `
+                </div>
                 </div>
                 ${navBar('bottom')}
             </div>`;
@@ -2213,16 +2330,30 @@ ${jsCode}
             loadDeepLesson(flatIdx);
         };
 
-        // Expose key functions globally for Flutter WebView evaluateJavascript calls
+        // Expose identical global hooks as c-data-structure for Flutter WebView
         window.loadContent = loadContent;
         window.loadDeepLesson = loadDeepLesson;
         window.loadDashboard = loadDashboard;
         window.openChapterByIdentifier = openChapterByIdentifier;
+        window.buildStandardSidebarButtons = renderNotesSidebar;
+        window.toggleStudyMode = toggleStudyMode;
         window.getCourseData = getCourseData;
         window.getCurrentChapter = () => window.currentChapter;
+        window.initApp = initApp;
 
-        // Run immediately so sidebar chapters exist before WebView finishes loading external fonts
+        // Run immediately so sidebar chapters & getCourseData() exist before WebView finishes loading
         initApp();
+
+        // Re-check on window load in case Flutter injects window.isExcellentMobileApp after script parse
+        window.addEventListener('load', () => {
+            if (isMobileApp() && !isPgdcaUnlocked) {
+                isPgdcaUnlocked = true;
+                if (currentMode === 'notes') renderNotesSidebar();
+                if (!resolveInitialRoute() && currentView === 'dashboard') {
+                    loadDashboard();
+                }
+            }
+        });
     </script>
 </body>
 </html>
