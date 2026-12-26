@@ -6,13 +6,18 @@
         function isMobileApp() {
             const search = window.location.search || '';
             const hash = window.location.hash || '';
-            return !!(
+            const detected = !!(
                 window.isExcellentMobileApp ||
+                sessionStorage.getItem('excellent_mobile_app') === 'true' ||
                 hash.includes('admin') ||
                 search.includes('target=') ||
                 search.includes('chapter=') ||
                 search.includes('module=')
             );
+            if (detected) {
+                sessionStorage.setItem('excellent_mobile_app', 'true');
+            }
+            return detected;
         }
         if (isMobileApp()) {
             localStorage.setItem('excellent_auth', 'true');
@@ -68,27 +73,27 @@
         :root {
             --primary: #4f46e5;
             --primary-hover: #4338ca;
-            --primary-light: #e0e7ff;
-            --accent: #04aa6d;
-            --accent-hover: #059862;
+            --primary-light: #eef2ff;
+            --accent: #10b981;
+            --accent-hover: #059669;
             --surface: #ffffff;
-            --background: #f1f5f9;
-            --subnav-bg: #1e293b;
-            --subnav-text: #f1f5f9;
+            --background: #f8fafc;
+            --subnav-bg: #ffffff;
+            --subnav-text: #334155;
             --text-main: #0f172a;
             --text-body: #334155;
             --text-muted: #64748b;
             --border: #e2e8f0;
-            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06);
-            --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
-            --shadow-lg: 0 12px 24px rgba(0, 0, 0, 0.12);
-            --radius: 12px;
+            --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+            --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.07);
+            --shadow-lg: 0 12px 24px rgba(15, 23, 42, 0.1);
+            --radius: 14px;
             --code-bg: #1e1e1e;
             --code-border: #333333;
             --tab-bg: #2d2d2d;
             --tab-text: #94a3b8;
             --header-h: 56px;
-            --subnav-h: 38px;
+            --subnav-h: 46px;
         }
 
         body.dark-mode {
@@ -97,7 +102,8 @@
             --primary-light: rgba(99, 102, 241, 0.18);
             --surface: #1e293b;
             --background: #0f172a;
-            --subnav-bg: #020617;
+            --subnav-bg: #1e293b;
+            --subnav-text: #cbd5e1;
             --text-main: #f8fafc;
             --text-body: #cbd5e1;
             --text-muted: #94a3b8;
@@ -292,46 +298,50 @@
 
         .mobile-only-btn { display: none; }
 
-        /* Secondary W3Schools-style Subject Bar */
+        /* Clean Pill Subject Navigation Bar */
         .subtopnav {
             height: var(--subnav-h);
             background: var(--subnav-bg);
             color: var(--subnav-text);
+            border-bottom: 1px solid var(--border);
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 0 12px;
+            padding: 0 14px;
             flex-shrink: 0;
             z-index: 30;
-            gap: 8px;
+            gap: 10px;
         }
 
         .subtopnav-links {
             display: flex;
             align-items: center;
-            height: 100%;
             overflow-x: auto;
             scrollbar-width: none;
-            gap: 2px;
+            gap: 6px;
+            padding: 4px 0;
         }
         .subtopnav-links::-webkit-scrollbar { display: none; }
 
         .subnav-btn {
-            height: 100%;
-            padding: 0 14px;
-            border: none;
-            background: transparent;
-            color: #e2e8f0;
+            padding: 6px 13px;
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            background: var(--background);
+            color: var(--text-body);
             font-family: inherit;
             font-size: 0.82rem;
-            font-weight: 700;
-            letter-spacing: 0.04em;
+            font-weight: 600;
             cursor: pointer;
             white-space: nowrap;
-            transition: background 0.15s, color 0.15s;
+            transition: all 0.15s ease;
         }
-        .subnav-btn:hover { background: #000000; color: #ffffff; }
-        .subnav-btn.active { background: var(--accent); color: #ffffff; }
+        .subnav-btn:hover { border-color: var(--primary); color: var(--primary); }
+        .subnav-btn.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: #ffffff;
+        }
 
         /* Progress Bar inside Subnav (Desktop) */
         .subnav-progress {
@@ -341,13 +351,13 @@
             flex-shrink: 0;
             font-size: 0.78rem;
             font-weight: 700;
-            color: #cbd5e1;
+            color: var(--text-muted);
             padding-right: 4px;
         }
         .progress-track {
             width: 96px;
-            height: 8px;
-            background: rgba(255, 255, 255, 0.16);
+            height: 7px;
+            background: var(--border);
             border-radius: 999px;
             overflow: hidden;
         }
@@ -863,83 +873,128 @@
         .deep-quiz-feedback.err { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
 
         /* =========================================
-           5. DASHBOARD & ENTRY VIEW
+           5. DASHBOARD & SECTION CARDS
            ========================================= */
         .hero {
-            text-align: center;
-            margin-bottom: 26px;
-            background: var(--surface);
-            padding: 36px 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            flex-wrap: wrap;
+            margin-bottom: 24px;
+            background: linear-gradient(135deg, #4f46e5 0%, #3730a3 100%);
+            color: #ffffff;
+            padding: 26px 28px;
             border-radius: 16px;
-            border: 1px solid var(--border);
-            box-shadow: var(--shadow-sm);
+            box-shadow: var(--shadow-md);
         }
-        .hero h1 { font-size: 2.1rem; color: var(--text-main); margin: 0 0 10px 0; }
-        .hero p { color: var(--text-muted); font-size: 1.05rem; margin: 0 0 20px 0; }
-        .hero-actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+        .hero h1 { font-size: 1.65rem; color: #ffffff; margin: 0 0 6px 0; }
+        .hero p { color: #e0e7ff; font-size: 0.96rem; margin: 0; max-width: 560px; line-height: 1.5; }
+        .hero-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+        .hero-cta {
+            background: #ffffff;
+            color: #3730a3;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        .hero-cta:hover { background: #eef2ff; }
+
+        .dash-section-head {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            margin: 26px 0 12px 0;
+            gap: 10px;
+        }
+        .dash-section-head h2 {
+            margin: 0;
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: var(--text-main);
+        }
+        .dash-section-head span {
+            font-size: 0.84rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
 
         .dashboard-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-            gap: 18px;
+            grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+            gap: 14px;
         }
         .module-card {
             background: var(--surface);
             border: 1px solid var(--border);
             border-radius: var(--radius);
-            padding: 22px;
+            padding: 18px 20px;
             cursor: pointer;
-            transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+            transition: transform 0.18s, box-shadow 0.18s, border-color 0.18s;
             box-shadow: var(--shadow-sm);
             display: flex;
             flex-direction: column;
-            align-items: flex-start;
+            gap: 8px;
         }
-        .module-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); border-color: var(--primary); }
-        .module-card.deep-highlight { border-color: var(--accent); border-width: 2px; }
-        .card-icon {
-            font-size: 1.8rem;
-            margin-bottom: 14px;
-            background: var(--primary-light);
-            width: 52px;
-            height: 52px;
+        .module-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); border-color: var(--primary); }
+        .module-card-top {
             display: flex;
             align-items: center;
-            justify-content: center;
-            border-radius: 12px;
+            justify-content: space-between;
+            width: 100%;
         }
-        .module-card h3 { margin: 0 0 8px 0; color: var(--text-main); font-size: 1.12rem; line-height: 1.35; }
-        .module-card span { font-size: 0.88rem; color: var(--text-muted); font-weight: 600; }
-
-        /* Sticky Mobile Bottom Bar (Hidden on Computer View) */
-        .mobile-bottom-bar {
-            display: none;
+        .card-badge {
+            font-size: 0.74rem;
+            font-weight: 800;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: var(--primary-light);
+            color: var(--primary);
+        }
+        .card-badge.HTML { background: #ffedd5; color: #c2410c; }
+        .card-badge.CSS  { background: #e0f2fe; color: #0369a1; }
+        .card-badge.JS   { background: #fef9c3; color: #a16207; }
+        .module-card h3 { margin: 2px 0 0 0; color: var(--text-main); font-size: 1.04rem; line-height: 1.35; }
+        .module-card p { margin: 0; font-size: 0.85rem; color: var(--text-muted); line-height: 1.45; }
+        .track-bar {
+            width: 100%;
+            height: 6px;
+            background: var(--border);
+            border-radius: 999px;
+            overflow: hidden;
+            margin-top: 4px;
+        }
+        .track-bar-fill {
+            height: 100%;
+            background: var(--accent);
+            border-radius: 999px;
         }
 
         /* =========================================
            6. MOBILE SCREEN VIEW (<= 900px)
-              Completely separate mobile UX without
-              removing any content or functionality
+              Bottom-right corner kept 100% clear
+              for mobile app's floating download FAB
            ========================================= */
         @media (max-width: 900px) {
             :root {
                 --header-h: 52px;
-                --subnav-h: 38px;
+                --subnav-h: 44px;
             }
 
             .header { padding: 0 10px; gap: 6px; }
             .brand img.logo { width: 30px; height: 30px; }
-            .brand-title { font-size: 0.98rem; }
+            .brand-title { font-size: 0.96rem; }
 
-            /* Hide desktop search & desktop-only buttons from crowded top bar */
             .search-wrap,
             .desktop-only-btn,
             .subnav-progress,
             .split-view-btn { display: none !important; }
 
             .mobile-only-btn { display: inline-flex; }
-
-            .top-pill-btn { padding: 6px 11px; font-size: 0.78rem; }
 
             /* Off-canvas Slide-Over Drawer for Mobile */
             .sidebar {
@@ -961,26 +1016,45 @@
             .sidebar-header-mobile { display: flex; }
             .sidebar-footer-mobile { display: flex; }
 
-            /* Clean Full-Width Mobile Reading Space */
+            /* Generous bottom clearance for floating download button */
             .content-area {
-                padding: 14px 12px 84px 12px;
+                padding: 14px 12px 115px 12px;
             }
 
-            .hero { padding: 24px 16px; margin-bottom: 16px; }
-            .hero h1 { font-size: 1.45rem; }
-            .hero p { font-size: 0.95rem; }
-            .dashboard-grid { grid-template-columns: 1fr; gap: 12px; }
-            .module-card { padding: 18px; }
+            .hero { padding: 18px 16px; margin-bottom: 16px; }
+            .hero h1 { font-size: 1.3rem; }
+            .hero p { font-size: 0.88rem; }
+            .dashboard-grid { grid-template-columns: 1fr; gap: 10px; }
+            .module-card { padding: 15px 16px; }
 
             .chapter-header { padding: 16px; margin-bottom: 14px; border-left-width: 4px; }
-            .chapter-header h1 { font-size: 1.32rem; }
+            .chapter-header h1 { font-size: 1.28rem; }
 
             .topic-card { padding: 16px; margin-bottom: 14px; border-radius: 12px; }
-            .topic-card h3 { font-size: 1.12rem; }
-            .topic-text { font-size: 0.97rem; line-height: 1.7; }
+            .topic-card h3 { font-size: 1.1rem; }
+            .topic-text { font-size: 0.96rem; line-height: 1.7; }
 
-            /* Hide top/bottom desktop Prev/Next on mobile since sticky bottom bar handles it */
-            .nextprev-row { display: none; }
+            /* Keep Prev / Done / Next at TOP & bottom-LEFT (never bottom-right!) */
+            .nextprev-row {
+                display: flex;
+                gap: 6px;
+                margin-bottom: 14px;
+            }
+            .nextprev-row .np-btn {
+                flex: 1;
+                padding: 9px 10px;
+                font-size: 0.82rem;
+                text-align: center;
+                white-space: nowrap;
+            }
+            .nextprev-row.bottom {
+                justify-content: flex-start;
+                padding-right: 84px;
+                margin-top: 18px;
+            }
+            .nextprev-row.bottom .np-btn {
+                flex: 0 1 auto;
+            }
 
             /* Mobile Playground: Clean 2-Row Stacked Toolbar */
             .playground-header { flex-direction: column; align-items: stretch; gap: 0; }
@@ -992,43 +1066,6 @@
             .code-playground.split-view .playground-panels { display: block; }
             .deep-code-editor { height: 220px; font-size: 0.86rem; padding: 12px; }
             .preview-iframe { height: 280px; }
-
-            /* Sticky Native-Style Bottom Bar on Mobile */
-            .mobile-bottom-bar {
-                display: flex;
-                position: fixed;
-                bottom: 0;
-                left: 0;
-                right: 0;
-                height: 58px;
-                background: var(--surface);
-                border-top: 1px solid var(--border);
-                box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.08);
-                z-index: 500;
-                align-items: center;
-                justify-content: space-around;
-                padding: 6px 8px;
-                gap: 6px;
-            }
-            .mb-btn {
-                flex: 1;
-                height: 42px;
-                border-radius: 8px;
-                border: 1px solid var(--border);
-                background: var(--background);
-                color: var(--text-main);
-                font-family: inherit;
-                font-size: 0.8rem;
-                font-weight: 700;
-                cursor: pointer;
-                display: inline-flex;
-                align-items: center;
-                justify-content: center;
-                gap: 4px;
-                white-space: nowrap;
-            }
-            .mb-btn.primary { background: var(--accent); border-color: var(--accent); color: #ffffff; }
-            .mb-btn:disabled { opacity: 0.35; cursor: not-allowed; }
 
             .watermark-bg { width: 70vw; left: 50%; }
         }
@@ -1074,7 +1111,6 @@
         </div>
 
         <div class="header-actions">
-            <button id="mode-switch-btn" class="top-pill-btn" onclick="toggleStudyMode()">🚀 Deep Mode</button>
             <button class="icon-btn mobile-only-btn" onclick="toggleMobileSearch()" title="Search" aria-label="Search">🔍</button>
             <button id="theme-toggle-btn" class="icon-btn" onclick="toggleDarkMode()" title="Toggle Dark Mode" aria-label="Toggle Dark Mode">🌓</button>
             <button class="top-pill-btn secondary desktop-only-btn" onclick="window.print()">🖨️ Print / PDF</button>
@@ -1088,15 +1124,15 @@
         <div id="mobile-search-results" class="search-results" style="left:14px; right:14px;"></div>
     </div>
 
-    <!-- W3Schools-Style Dark Subject Bar -->
+    <!-- Clean Subject Navigation Pills -->
     <div class="subtopnav">
         <div class="subtopnav-links">
-            <button class="subnav-btn active" id="sub-home" onclick="loadDashboard()">🏠 HOME</button>
-            <button class="subnav-btn" id="sub-notes" onclick="openQuickNotes()">📘 QUICK NOTES</button>
-            <button class="subnav-btn" id="sub-HTML" onclick="openDeepTrack('HTML')">HTML</button>
-            <button class="subnav-btn" id="sub-CSS" onclick="openDeepTrack('CSS')">CSS</button>
-            <button class="subnav-btn" id="sub-JS" onclick="openDeepTrack('JS')">JAVASCRIPT</button>
-            <button class="subnav-btn" id="sub-ALL" onclick="openDeepTrack('ALL')">ALL LESSONS</button>
+            <button class="subnav-btn active" id="sub-home" onclick="loadDashboard()">🏠 Home</button>
+            <button class="subnav-btn" id="sub-notes" onclick="openQuickNotes()">📘 Quick Notes</button>
+            <button class="subnav-btn" id="sub-HTML" onclick="openDeepTrack('HTML')">HTML (24)</button>
+            <button class="subnav-btn" id="sub-CSS" onclick="openDeepTrack('CSS')">CSS (24)</button>
+            <button class="subnav-btn" id="sub-JS" onclick="openDeepTrack('JS')">JavaScript (24)</button>
+            <button class="subnav-btn" id="sub-ALL" onclick="openDeepTrack('ALL')">All 72 Labs</button>
         </div>
         <div class="subnav-progress" title="Deep Mode Course Progress">
             <div class="progress-track"><div class="progress-fill" id="top-progress-fill"></div></div>
@@ -1132,14 +1168,6 @@
         <!-- Content Display Area -->
         <main class="content-area" id="content-display"></main>
     </div>
-
-    <!-- Sticky Mobile Bottom Bar (Visible ONLY on Mobile View <= 900px) -->
-    <nav class="mobile-bottom-bar" id="mobile-bottom-bar">
-        <button class="mb-btn" id="mb-prev" onclick="mobileNavPrev()" disabled>❮ Prev</button>
-        <button class="mb-btn" id="mb-menu" onclick="toggleSidebar()">📑 Menu</button>
-        <button class="mb-btn" id="mb-mid" onclick="mobileNavMid()">🏠 Home</button>
-        <button class="mb-btn primary" id="mb-next" onclick="mobileNavNext()" disabled>Next ❯</button>
-    </nav>
 
     <!-- Course Content Data Files -->
     <script src="pgdca-web-data.js?v=1"></script>
@@ -1231,25 +1259,51 @@
         // ==========================================
         // 2. HEADER, SUBNAV & PROGRESS SYNC
         // ==========================================
+        function syncActiveChapterMeta(info) {
+            window.currentChapter = info || null;
+            if (!info) {
+                document.body.dataset.view = 'dashboard';
+                document.body.dataset.chapterId = '';
+                document.body.dataset.chapterIndex = '';
+                document.body.dataset.chapterTitle = '';
+                document.title = 'Excellent Institute - Web Designing (PGDCA)';
+                try {
+                    if (window.location.protocol.startsWith('http')) {
+                        const suffix = isMobileApp() ? '#admin' : '';
+                        history.replaceState(null, '', window.location.pathname + suffix);
+                    }
+                } catch (e) {}
+                return;
+            }
+            document.body.dataset.view = info.mode;
+            document.body.dataset.chapterId = info.id || '';
+            document.body.dataset.chapterIndex = String(info.index);
+            document.body.dataset.chapterTitle = info.title || '';
+            document.title = `${info.title} - Excellent Institute`;
+            try {
+                if (window.location.protocol.startsWith('http')) {
+                    const param = info.mode === 'deep' ? `?target=${encodeURIComponent(info.id)}` : `?chapter=${info.index}`;
+                    history.replaceState(null, '', `${window.location.pathname}${param}#${encodeURIComponent(info.id)}`);
+                }
+            } catch (e) {}
+        }
+
         function updateChromeUI() {
-            const modeBtn = document.getElementById('mode-switch-btn');
             const drawerModeBtn = document.getElementById('drawer-mode-btn');
             const sidebarLabel = document.getElementById('sidebar-label');
             const drawerTitle = document.getElementById('drawer-title');
 
             if (currentMode === 'deep') {
-                modeBtn.innerHTML = '📘 Quick Notes';
                 if (drawerModeBtn) drawerModeBtn.innerHTML = '📘 Quick Notes';
                 sidebarLabel.textContent = activeTrackFilter === 'ALL' ? 'Deep Mode (72 Lessons)' : `${activeTrackFilter} Tutorial`;
                 if (drawerTitle) drawerTitle.textContent = '🚀 Deep Mode Lessons';
             } else {
-                modeBtn.innerHTML = '🚀 Deep Mode';
                 if (drawerModeBtn) drawerModeBtn.innerHTML = '🚀 Deep Mode';
                 sidebarLabel.textContent = 'Course Modules';
                 if (drawerTitle) drawerTitle.textContent = '📚 Course Modules';
             }
 
-            // Highlight active top subnav pill
+            // Highlight active top subject pill
             document.querySelectorAll('.subnav-btn').forEach(b => b.classList.remove('active'));
             if (currentView === 'dashboard' || currentView === 'entry') {
                 document.getElementById('sub-home')?.classList.add('active');
@@ -1267,49 +1321,11 @@
             const txt = document.getElementById('top-progress-text');
             if (fill) fill.style.width = `${pct}%`;
             if (txt) txt.textContent = `${done} / ${total}`;
-
-            // Mobile bottom bar state
-            const mbPrev = document.getElementById('mb-prev');
-            const mbMid = document.getElementById('mb-mid');
-            const mbNext = document.getElementById('mb-next');
-            if (!mbPrev || !mbMid || !mbNext) return;
-
-            if (currentView === 'deep') {
-                const isDone = completedDeepLessons.has(currentDeepIdx);
-                mbPrev.disabled = currentDeepIdx <= 0;
-                mbNext.disabled = currentDeepIdx >= flatDeepLessons.length - 1;
-                mbMid.textContent = isDone ? '✅ Done' : '☑️ Done';
-            } else if (currentView === 'chapter') {
-                const notesCount = getNotesChaptersCount();
-                mbPrev.disabled = currentChapterIdx <= 0;
-                mbNext.disabled = currentChapterIdx >= notesCount - 1;
-                mbMid.textContent = '🏠 Home';
-            } else {
-                mbPrev.disabled = true;
-                mbNext.disabled = true;
-                mbMid.textContent = '🚀 Deep';
-            }
         }
 
         function getNotesChaptersCount() {
             if (typeof webBookData === 'undefined') return 0;
             return webBookData.filter(ch => !ch.isDeepMode).length;
-        }
-
-        function mobileNavPrev() {
-            if (currentView === 'deep' && currentDeepIdx > 0) loadDeepLesson(currentDeepIdx - 1);
-            else if (currentView === 'chapter' && currentChapterIdx > 0) loadContent(currentChapterIdx - 1);
-        }
-
-        function mobileNavNext() {
-            if (currentView === 'deep' && currentDeepIdx < flatDeepLessons.length - 1) loadDeepLesson(currentDeepIdx + 1);
-            else if (currentView === 'chapter' && currentChapterIdx < getNotesChaptersCount() - 1) loadContent(currentChapterIdx + 1);
-        }
-
-        function mobileNavMid() {
-            if (currentView === 'deep') toggleLessonComplete(currentDeepIdx);
-            else if (currentView === 'chapter') loadDashboard();
-            else openDeepTrack('ALL');
         }
 
         // ==========================================
@@ -1390,6 +1406,10 @@
                 return;
             }
 
+            // Expose globally so Flutter WebView bridges can read chapter data directly
+            window.webBookData = webBookData;
+            window.webDeepData = typeof webDeepData !== 'undefined' ? webDeepData : [];
+
             webBookData.forEach(ch => {
                 if (ch.id === 'module7') ch.isDeepMode = true;
             });
@@ -1402,12 +1422,8 @@
                 return;
             }
 
-            // If opened inside Mobile App without a specific chapter param, go straight to Dashboard
-            if (isMobileApp()) {
-                loadDashboard();
-            } else {
-                loadEntryScreen();
-            }
+            // Open clean Dashboard directly so users find all chapters immediately
+            loadDashboard();
         }
 
         // Handles every Mobile App deep-link format (?target=, ?chapter=, ?module=, #hash)
@@ -1499,31 +1515,34 @@
             navContainer.innerHTML = '';
             webBookData.forEach((chapter, index) => {
                 const btn = document.createElement('button');
+                btn.id = 'nav-' + (chapter.id || ('module' + (index + 1)));
                 btn.className = 'nav-btn note-nav-btn';
                 btn.dataset.index = index;
                 btn.dataset.chapterId = chapter.id || '';
+                btn.dataset.chapterTitle = chapter.title || '';
+                btn.setAttribute('onclick', `loadContent(${index}, this)`);
 
                 if (chapter.isDeepMode) {
                     btn.style.cssText = 'margin-top:6px; background:var(--primary-light); color:var(--primary); font-weight:700;';
-                    btn.innerHTML = isPgdcaUnlocked ? '🚀 Deep Mode (72)' : '🔒 Deep Mode';
+                    btn.textContent = isPgdcaUnlocked ? '🚀 Module 7: Deep Mode (72)' : '🔒 Module 7: Deep Mode';
                 } else {
                     const icon = isPgdcaUnlocked ? '💻' : '🔒';
-                    btn.innerHTML = `${icon} ${chapter.title.split(':')[0]}: <span style="font-weight:500; opacity:0.85;">${escapeHtml((chapter.title.split(':')[1] || '').trim())}</span>`;
+                    btn.textContent = `${icon} ${chapter.title}`;
                 }
 
-                btn.onclick = () => loadContent(index, btn);
                 navContainer.appendChild(btn);
             });
         }
 
         function renderDeepSidebar() {
             navContainer.innerHTML = '';
+            document.getElementById('home-btn')?.classList.remove('active');
 
             const backBtn = document.createElement('button');
             backBtn.className = 'nav-btn';
             backBtn.style.cssText = 'background:var(--background); font-weight:700; margin-bottom:6px;';
-            backBtn.innerHTML = '⬅️ Back to Quick Notes';
-            backBtn.onclick = () => openQuickNotes();
+            backBtn.textContent = '⬅️ Back to Quick Notes';
+            backBtn.setAttribute('onclick', 'openQuickNotes()');
             navContainer.appendChild(backBtn);
 
             if (typeof webDeepData === 'undefined' || webDeepData.length === 0) return;
@@ -1550,9 +1569,12 @@
                     if (!entry) return;
                     const isDone = completedDeepLessons.has(entry.flatIdx);
                     const btn = document.createElement('button');
+                    btn.id = 'nav-deep-' + entry.flatIdx;
                     btn.className = 'nav-btn deep-lesson-btn' + (entry.flatIdx === currentDeepIdx ? ' active' : '') + (isDone ? ' done' : '');
-                    btn.innerHTML = `${isDone ? '✅' : '📘'} ${entry.flatIdx + 1}. ${escapeHtml(lesson.title)}`;
-                    btn.onclick = () => loadDeepLesson(entry.flatIdx);
+                    btn.dataset.lessonIndex = entry.flatIdx;
+                    btn.dataset.chapterTitle = lesson.title;
+                    btn.setAttribute('onclick', `loadDeepLesson(${entry.flatIdx})`);
+                    btn.textContent = `${isDone ? '✅' : '📘'} ${entry.flatIdx + 1}. ${lesson.title}`;
                     body.appendChild(btn);
                 });
 
@@ -1597,33 +1619,74 @@
             renderNotesSidebar();
             document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
             document.getElementById('home-btn')?.classList.add('active');
+            syncActiveChapterMeta(null);
+
+            const trackMeta = [
+                { key: 'HTML', title: 'HTML5 Foundations to Semantic Web', desc: 'Tags, links, tables, forms, audio/video & accessibility.' },
+                { key: 'CSS',  title: 'CSS3 Styling, Flexbox & Grid',      desc: 'Selectors, box model, responsive design & animations.' },
+                { key: 'JS',   title: 'JavaScript & Live DOM Projects',    desc: 'Variables, loops, functions, arrays, events & async.' }
+            ];
 
             let html = `
             <div class="content-wrapper">
                 <div class="hero">
-                    <h1>Interactive Web Design (PGDCA)</h1>
-                    <p>Learn with live HTML, CSS &amp; JS sandboxes, quick revision notes, and interactive quizzes.</p>
-                    <div class="hero-actions">
-                        <button class="np-btn primary" onclick="openDeepTrack('HTML')">HTML Tutorial</button>
-                        <button class="np-btn primary" onclick="openDeepTrack('CSS')" style="background:#0284c7; border-color:#0284c7;">CSS Tutorial</button>
-                        <button class="np-btn primary" onclick="openDeepTrack('JS')" style="background:#ca8a04; border-color:#ca8a04;">JavaScript Tutorial</button>
+                    <div>
+                        <h1>Web Designing (PGDCA)</h1>
+                        <p>Start with Quick Revision Notes below, or practice all 72 live HTML, CSS &amp; JavaScript coding labs.</p>
                     </div>
+                    <div class="hero-actions">
+                        <button class="hero-cta" onclick="loadContent(0)">📘 Start Module 1</button>
+                        <button class="hero-cta" onclick="openDeepTrack('HTML')" style="background:rgba(255,255,255,0.16); color:#fff; border:1px solid rgba(255,255,255,0.35);">🚀 72 Coding Labs</button>
+                    </div>
+                </div>
+
+                <div class="dash-section-head">
+                    <h2>📘 Quick Revision Notes</h2>
+                    <span>6 Exam-Focused Modules</span>
                 </div>
                 <div class="dashboard-grid">`;
 
             webBookData.forEach((chapter, index) => {
+                if (chapter.isDeepMode) return;
                 const isLocked = !isPgdcaUnlocked;
-                const icon = isLocked ? '🔒' : (chapter.isDeepMode ? '🚀' : '💻');
-                const lockedText = isLocked ? ' <span style="color:#ef4444; font-size:0.85rem;">(Locked)</span>' : '';
-                const subtitle = chapter.isDeepMode
-                    ? `${flatDeepLessons.length || 72} Live HTML, CSS & JS Lessons`
-                    : `${chapter.topics.length} Interactive Topics`;
+                const num = String(index + 1).padStart(2, '0');
+                const cleanTitle = (chapter.title.split(':')[1] || chapter.title).trim();
 
                 html += `
-                    <div class="module-card ${chapter.isDeepMode ? 'deep-highlight' : ''}" onclick="loadContent(${index})">
-                        <div class="card-icon">${icon}</div>
-                        <h3>${escapeHtml(chapter.title)}${lockedText}</h3>
-                        <span>${subtitle}</span>
+                    <div class="module-card" onclick="loadContent(${index})">
+                        <div class="module-card-top">
+                            <span class="card-badge">${isLocked ? '🔒 Locked' : 'Module ' + num}</span>
+                            <span style="font-size:0.8rem; color:var(--text-muted); font-weight:600;">${chapter.topics.length} Topics →</span>
+                        </div>
+                        <h3>${escapeHtml(cleanTitle)}</h3>
+                        <p>${escapeHtml(chapter.topics.map(t => t.heading).slice(0, 2).join(' • '))}</p>
+                    </div>`;
+            });
+
+            html += `
+                </div>
+
+                <div class="dash-section-head">
+                    <h2>🚀 Deep Mode Interactive Labs</h2>
+                    <span>${completedDeepLessons.size} / ${flatDeepLessons.length || 72} Completed</span>
+                </div>
+                <div class="dashboard-grid">`;
+
+            trackMeta.forEach(t => {
+                const trackLessons = flatDeepLessons.filter(l => l.track === t.key);
+                const doneCount = trackLessons.filter(l => completedDeepLessons.has(l.flatIdx)).length;
+                const totalCount = trackLessons.length || 24;
+                const pct = Math.round((doneCount / totalCount) * 100);
+
+                html += `
+                    <div class="module-card" onclick="openDeepTrack('${t.key}')">
+                        <div class="module-card-top">
+                            <span class="card-badge ${t.key}">${t.key} Track</span>
+                            <span style="font-size:0.8rem; color:var(--text-muted); font-weight:600;">${doneCount}/${totalCount} Done →</span>
+                        </div>
+                        <h3>${t.title}</h3>
+                        <p>${t.desc}</p>
+                        <div class="track-bar"><div class="track-bar-fill" style="width:${pct}%"></div></div>
                     </div>`;
             });
 
@@ -1717,13 +1780,15 @@
             document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
             const activeBtn = clickedBtn || document.querySelector(`.note-nav-btn[data-index="${index}"]`);
             if (activeBtn) activeBtn.classList.add('active');
+            syncActiveChapterMeta({ mode: 'notes', index, id: chapter.id || `module${index + 1}`, title: chapter.title });
 
             const notesCount = getNotesChaptersCount();
             const navRow = (extraClass) => `
                 <div class="nextprev-row ${extraClass || ''}">
-                    <button class="np-btn" onclick="loadContent(${index - 1})" ${index <= 0 ? 'disabled' : ''}>❮ Previous Module</button>
+                    <button class="np-btn" onclick="loadContent(${index - 1})" ${index <= 0 ? 'disabled' : ''}>❮ Prev</button>
+                    <button class="np-btn mobile-only-btn" onclick="toggleSidebar()">📑 Chapters</button>
                     <button class="np-btn primary" onclick="${index < notesCount - 1 ? `loadContent(${index + 1})` : `openDeepTrack('HTML')`}">
-                        ${index < notesCount - 1 ? 'Next Module ❯' : 'Start Deep Mode 🚀'}
+                        ${index < notesCount - 1 ? 'Next Module ❯' : 'Deep Mode 🚀'}
                     </button>
                 </div>`;
 
@@ -1917,12 +1982,14 @@ ${(topic.interactiveCode.js || '').replace(/<\/script>/gi, '<\\/script>')}
             const isDone = completedDeepLessons.has(currentDeepIdx);
             currentDeepTab = lesson.defaultTab || (track === 'CSS' ? 'css' : track === 'JS' ? 'js' : 'html');
 
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
             renderDeepSidebar();
+            syncActiveChapterMeta({ mode: 'deep', index: currentDeepIdx, id: `deep-${currentDeepIdx}`, title: `${currentDeepIdx + 1}. ${lesson.title}` });
 
             const navBar = (extraClass) => `
                 <div class="nextprev-row ${extraClass || ''}">
-                    <button class="np-btn" onclick="loadDeepLesson(${currentDeepIdx - 1})" ${currentDeepIdx === 0 ? 'disabled' : ''}>❮ Previous</button>
-                    <button class="np-btn" onclick="toggleLessonComplete(${currentDeepIdx})">${isDone ? '✅ Completed' : '☑️ Mark Complete'}</button>
+                    <button class="np-btn" onclick="loadDeepLesson(${currentDeepIdx - 1})" ${currentDeepIdx === 0 ? 'disabled' : ''}>❮ Prev</button>
+                    <button class="np-btn" onclick="toggleLessonComplete(${currentDeepIdx})">${isDone ? '✅ Done' : '☑️ Done'}</button>
                     <button class="np-btn primary" onclick="loadDeepLesson(${currentDeepIdx + 1})" ${currentDeepIdx === flatDeepLessons.length - 1 ? 'disabled' : ''}>Next ❯</button>
                 </div>`;
 
@@ -2148,12 +2215,14 @@ ${jsCode}
 
         // Expose key functions globally for Flutter WebView evaluateJavascript calls
         window.loadContent = loadContent;
+        window.loadDeepLesson = loadDeepLesson;
         window.loadDashboard = loadDashboard;
         window.openChapterByIdentifier = openChapterByIdentifier;
         window.getCourseData = getCourseData;
+        window.getCurrentChapter = () => window.currentChapter;
 
-        // Run application on load
-        window.onload = initApp;
+        // Run immediately so sidebar chapters exist before WebView finishes loading external fonts
+        initApp();
     </script>
 </body>
 </html>
