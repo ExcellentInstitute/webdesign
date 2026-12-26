@@ -4,7 +4,15 @@
     <script>
         // Detect if running inside Excellent Institute Mobile App
         function isMobileApp() {
-            return !!(window.isExcellentMobileApp || window.location.hash.includes('admin') || window.location.search.includes('target=') || window.location.search.includes('chapter='));
+            const search = window.location.search || '';
+            const hash = window.location.hash || '';
+            return !!(
+                window.isExcellentMobileApp ||
+                hash.includes('admin') ||
+                search.includes('target=') ||
+                search.includes('chapter=') ||
+                search.includes('module=')
+            );
         }
         if (isMobileApp()) {
             localStorage.setItem('excellent_auth', 'true');
@@ -14,24 +22,21 @@
         if (localStorage.getItem('excellent_auth') !== 'true') {
             document.addEventListener("DOMContentLoaded", function() {
                 if (isMobileApp()) return;
-                document.body.style.visibility = "hidden"; 
+                document.body.style.visibility = "hidden";
                 document.body.style.overflow = "hidden";
-                
+
                 const lockDiv = document.createElement('div');
                 lockDiv.style.cssText = "position:fixed; top:0; left:0; width:100vw; height:100vh; background:#0f172a; z-index:9999999; display:flex; flex-direction:column; align-items:center; justify-content:center; color:white; font-family:'Inter', sans-serif; visibility:visible;";
-                
+
                 lockDiv.innerHTML = `
-                    <div style="background:#1e293b; padding:40px; border-radius:12px; text-align:center; box-shadow:0 25px 50px -12px rgba(0,0,0,0.5); border: 1px solid #334155; max-width:90%; width:400px;">
-                        <h2 style="margin-bottom:10px; color:#10b981; font-size:1.8rem;">Restricted Access 🛡️</h2>
-                        <p style="color:#94a3b8; margin-bottom:25px; line-height:1.5;">This portal is strictly for registered students of Excellent Institute.</p>
-                        
-                        <input type="email" id="authEmail" placeholder="Enter Authorized Email" style="width:100%; padding:14px; margin-bottom:20px; border-radius:8px; border:2px solid #334155; background:#0f172a; color:white; text-align:center; outline:none; font-size:1.1rem; transition: border-color 0.2s;">
-                        
-                        <button onclick="verifyAccess()" style="width:100%; padding:14px; background:#10b981; color:white; border:none; border-radius:8px; font-size:1.1rem; font-weight:bold; cursor:pointer; transition: background 0.2s;">
+                    <div style="background:#1e293b; padding:36px; border-radius:12px; text-align:center; box-shadow:0 25px 50px -12px rgba(0,0,0,0.5); border:1px solid #334155; max-width:92%; width:400px;">
+                        <h2 style="margin:0 0 10px 0; color:#10b981; font-size:1.7rem;">Restricted Access 🛡️</h2>
+                        <p style="color:#94a3b8; margin:0 0 22px 0; line-height:1.5;">This portal is strictly for registered students of Excellent Institute.</p>
+                        <input type="email" id="authEmail" placeholder="Enter Authorized Email" style="width:100%; padding:13px; margin-bottom:16px; border-radius:8px; border:2px solid #334155; background:#0f172a; color:white; text-align:center; outline:none; font-size:1rem;">
+                        <button onclick="verifyAccess()" style="width:100%; padding:13px; background:#10b981; color:white; border:none; border-radius:8px; font-size:1.05rem; font-weight:700; cursor:pointer;">
                             Verify Connection
                         </button>
-                        
-                        <div id="authError" style="display:none; background-color: rgba(239, 68, 68, 0.1); border: 1px solid #ef4444; padding: 15px; border-radius: 8px; color:#fca5a5; margin-top:20px; font-weight:600; line-height:1.5;">
+                        <div id="authError" style="display:none; background:rgba(239,68,68,0.12); border:1px solid #ef4444; padding:14px; border-radius:8px; color:#fca5a5; margin-top:18px; font-weight:600; line-height:1.5;">
                             ❌ Access Denied.<br><br>Please use the Excellent Institute mobile APK to view this content.
                         </div>
                     </div>
@@ -39,10 +44,9 @@
                 document.documentElement.appendChild(lockDiv);
 
                 window.verifyAccess = function() {
-                    const emailInput = document.getElementById('authEmail').value.toLowerCase().trim();
                     const inputBox = document.getElementById('authEmail');
-                    
-                    if (emailInput === 'excellent.institut@gmail.com') { 
+                    const emailInput = inputBox.value.toLowerCase().trim();
+                    if (emailInput === 'excellent.institut@gmail.com') {
                         localStorage.setItem('excellent_auth', 'true');
                         lockDiv.remove();
                         document.body.style.visibility = "visible";
@@ -56,483 +60,1336 @@
         }
     </script>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Excellent Institute - Web Designing (PGDCA)</title>
-    <!-- Modern Font Integration -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
-    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
     <style>
         :root {
-            /* Web Developer Cyber Theme */
-            --primary: #4f46e5; 
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
             --primary-light: #e0e7ff;
-            --accent: #6366f1;
+            --accent: #04aa6d;
+            --accent-hover: #059862;
             --surface: #ffffff;
-            --background: #f8fafc; 
+            --background: #f1f5f9;
+            --subnav-bg: #1e293b;
+            --subnav-text: #f1f5f9;
             --text-main: #0f172a;
+            --text-body: #334155;
             --text-muted: #64748b;
             --border: #e2e8f0;
-            --shadow-sm: 0 1px 3px rgba(0,0,0,0.05);
-            --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.1);
-            --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1);
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06);
+            --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
+            --shadow-lg: 0 12px 24px rgba(0, 0, 0, 0.12);
             --radius: 12px;
-            
-            /* Code Editor Colors */
             --code-bg: #1e1e1e;
             --code-border: #333333;
             --tab-bg: #2d2d2d;
-            --tab-active: #1e1e1e;
-            --tab-text: #858585;
-            --tab-text-active: #ffffff;
+            --tab-text: #94a3b8;
+            --header-h: 56px;
+            --subnav-h: 38px;
         }
-        
+
+        body.dark-mode {
+            --primary: #818cf8;
+            --primary-hover: #6366f1;
+            --primary-light: rgba(99, 102, 241, 0.18);
+            --surface: #1e293b;
+            --background: #0f172a;
+            --subnav-bg: #020617;
+            --text-main: #f8fafc;
+            --text-body: #cbd5e1;
+            --text-muted: #94a3b8;
+            --border: #334155;
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+            --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4);
+        }
+
         * { box-sizing: border-box; }
 
         body {
-            font-family: 'Inter', sans-serif;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
             margin: 0;
             display: flex;
             flex-direction: column;
             background-color: var(--background);
             color: var(--text-main);
             height: 100vh;
+            height: 100dvh;
             overflow: hidden;
             letter-spacing: -0.01em;
         }
 
-        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar { width: 7px; height: 7px; }
         ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: #a5b4fc; border-radius: 10px; }
-        ::-webkit-scrollbar-thumb:hover { background: #818cf8; }
+        ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--primary); }
 
-        /* --- Header --- */
+        /* =========================================
+           1. TOP HEADER & W3SCHOOLS-STYLE SUBNAV
+           ========================================= */
         .header {
-            display: flex; justify-content: space-between; align-items: center;
-            padding: 12px 24px; background-color: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(10px); border-bottom: 1px solid var(--border);
-            z-index: 10; box-shadow: var(--shadow-sm);
+            height: var(--header-h);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 0 18px;
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            z-index: 40;
+            flex-shrink: 0;
         }
 
-        .brand { display: flex; align-items: center; gap: 15px; }
-
-        .toggle-btn {
-            background: none; border: none; color: var(--primary); cursor: pointer;
-            padding: 6px; display: flex; align-items: center; justify-content: center;
-            border-radius: 6px; transition: background 0.2s ease;
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
         }
-        .toggle-btn:hover { background-color: var(--primary-light); }
+
+        .icon-btn {
+            background: transparent;
+            border: 1px solid transparent;
+            color: var(--text-main);
+            cursor: pointer;
+            width: 38px;
+            height: 38px;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s, border-color 0.2s;
+            flex-shrink: 0;
+        }
+        .icon-btn:hover { background: var(--primary-light); color: var(--primary); }
 
         .brand img.logo {
-            width: 45px; height: 45px; border-radius: 50%; object-fit: cover;
-            border: 2px solid var(--accent); box-shadow: var(--shadow-sm); cursor: pointer;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--primary);
+            cursor: pointer;
+            flex-shrink: 0;
         }
-        .brand h2 { margin: 0; color: var(--primary); font-size: 1.3rem; font-weight: 700; cursor: pointer; }
 
-        /* Print Button Styling */
-        .action-btns button {
-            background-color: var(--surface);
-            color: var(--text-main);
+        .brand-title {
+            margin: 0;
+            color: var(--primary);
+            font-size: 1.12rem;
+            font-weight: 800;
+            cursor: pointer;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Global Search Box (Desktop inline) */
+        .search-wrap {
+            position: relative;
+            flex: 1;
+            max-width: 360px;
+            margin: 0 8px;
+        }
+        .search-wrap input {
+            width: 100%;
+            padding: 8px 36px 8px 14px;
+            border-radius: 999px;
             border: 1px solid var(--border);
-            padding: 10px 20px;
+            background: var(--background);
+            color: var(--text-main);
+            font-size: 0.9rem;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .search-wrap input:focus { border-color: var(--primary); }
+        .search-icon-inside {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            pointer-events: none;
+        }
+        .search-results {
+            display: none;
+            position: absolute;
+            top: calc(100% + 6px);
+            left: 0;
+            right: 0;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            box-shadow: var(--shadow-lg);
+            max-height: 340px;
+            overflow-y: auto;
+            z-index: 200;
+            padding: 6px;
+        }
+        .search-results.open { display: block; }
+        .search-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            width: 100%;
+            padding: 9px 12px;
+            border: none;
+            background: transparent;
+            color: var(--text-main);
+            text-align: left;
+            font-family: inherit;
+            font-size: 0.88rem;
             border-radius: 8px;
             cursor: pointer;
-            font-weight: 600;
-            font-family: inherit;
-            transition: all 0.2s ease;
-            box-shadow: var(--shadow-sm);
+        }
+        .search-item:hover { background: var(--primary-light); }
+        .search-badge {
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 999px;
+            flex-shrink: 0;
+        }
+        .search-badge.NOTES { background: #e0e7ff; color: #3730a3; }
+        .search-badge.HTML  { background: #ffedd5; color: #c2410c; }
+        .search-badge.CSS   { background: #e0f2fe; color: #0369a1; }
+        .search-badge.JS    { background: #fef9c3; color: #a16207; }
+
+        .header-actions {
             display: flex;
             align-items: center;
             gap: 8px;
-        }
-        .action-btns button:hover { 
-            background-color: var(--background);
-            border-color: var(--text-muted);
-            transform: translateY(-1px);
+            flex-shrink: 0;
         }
 
-        /* --- Main Layout & Sidebar --- */
-        .main-container { display: flex; flex: 1; overflow: hidden; }
+        .top-pill-btn {
+            background: var(--accent);
+            color: #ffffff;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 999px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            cursor: pointer;
+            font-family: inherit;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+            transition: background 0.2s, transform 0.15s;
+        }
+        .top-pill-btn:hover { background: var(--accent-hover); transform: translateY(-1px); }
+        .top-pill-btn.secondary {
+            background: var(--background);
+            color: var(--text-main);
+            border: 1px solid var(--border);
+        }
+        .top-pill-btn.secondary:hover { border-color: var(--primary); color: var(--primary); }
+
+        .mobile-only-btn { display: none; }
+
+        /* Secondary W3Schools-style Subject Bar */
+        .subtopnav {
+            height: var(--subnav-h);
+            background: var(--subnav-bg);
+            color: var(--subnav-text);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 12px;
+            flex-shrink: 0;
+            z-index: 30;
+            gap: 8px;
+        }
+
+        .subtopnav-links {
+            display: flex;
+            align-items: center;
+            height: 100%;
+            overflow-x: auto;
+            scrollbar-width: none;
+            gap: 2px;
+        }
+        .subtopnav-links::-webkit-scrollbar { display: none; }
+
+        .subnav-btn {
+            height: 100%;
+            padding: 0 14px;
+            border: none;
+            background: transparent;
+            color: #e2e8f0;
+            font-family: inherit;
+            font-size: 0.82rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background 0.15s, color 0.15s;
+        }
+        .subnav-btn:hover { background: #000000; color: #ffffff; }
+        .subnav-btn.active { background: var(--accent); color: #ffffff; }
+
+        /* Progress Bar inside Subnav (Desktop) */
+        .subnav-progress {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #cbd5e1;
+            padding-right: 4px;
+        }
+        .progress-track {
+            width: 96px;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.16);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: var(--accent);
+            border-radius: 999px;
+            transition: width 0.3s ease;
+        }
+
+        /* Mobile Search Overlay Bar */
+        .mobile-search-bar {
+            display: none;
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 10px 14px;
+            position: relative;
+            z-index: 35;
+        }
+        .mobile-search-bar.open { display: block; }
+        .mobile-search-bar input {
+            width: 100%;
+            padding: 10px 38px 10px 14px;
+            border-radius: 10px;
+            border: 1px solid var(--primary);
+            background: var(--background);
+            color: var(--text-main);
+            font-size: 0.95rem;
+            font-family: inherit;
+            outline: none;
+        }
+        .mobile-search-close {
+            position: absolute;
+            right: 22px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.25rem;
+            cursor: pointer;
+        }
+
+        /* =========================================
+           2. MAIN WORKSPACE & SIDEBAR / DRAWER
+           ========================================= */
+        .main-container {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .drawer-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.55);
+            backdrop-filter: blur(2px);
+            z-index: 900;
+        }
+        .drawer-backdrop.show { display: block; }
 
         .sidebar {
-            width: 320px; background-color: var(--surface); border-right: 1px solid var(--border);
-            padding: 24px 16px; overflow-y: auto; overflow-x: hidden; flex-shrink: 0;
-            display: flex; flex-direction: column; gap: 6px;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); opacity: 1;
+            width: 270px;
+            background: var(--surface);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+            overflow: hidden;
+            transition: width 0.25s ease, transform 0.25s ease;
         }
-        
-        .sidebar.collapsed { width: 0; padding: 24px 0; border-right: none; opacity: 0; }
-        
+        .sidebar.desktop-collapsed {
+            width: 0;
+            border-right: none;
+        }
+
+        .sidebar-header-mobile {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--border);
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        .sidebar-scroll {
+            flex: 1;
+            overflow-y: auto;
+            padding: 14px 10px 24px 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .sidebar-footer-mobile {
+            display: none;
+            padding: 12px 14px;
+            border-top: 1px solid var(--border);
+            gap: 8px;
+        }
+
         .nav-label {
-            font-size: 0.75rem; text-transform: uppercase; font-weight: 700;
-            color: var(--text-muted); margin-bottom: 10px; padding-left: 12px;
-            white-space: nowrap;
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            font-weight: 800;
+            color: var(--text-muted);
+            letter-spacing: 0.06em;
+            padding: 6px 10px;
+        }
+
+        #nav-container {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
         }
 
         .nav-btn {
-            display: flex; align-items: center; width: 100%; padding: 12px 16px;
-            border: none; background: none; text-align: left; font-size: 0.95rem;
-            font-weight: 600; color: var(--text-muted); cursor: pointer;
-            border-radius: var(--radius); transition: all 0.2s ease;
-            white-space: normal; line-height: 1.4;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+            padding: 10px 12px;
+            border: none;
+            background: transparent;
+            text-align: left;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-body);
+            cursor: pointer;
+            border-radius: 8px;
+            transition: background 0.15s, color 0.15s;
+            line-height: 1.35;
+            font-family: inherit;
         }
-        .nav-btn:hover { background-color: var(--background); color: var(--text-main); }
-        .nav-btn.active { background-color: var(--primary-light); color: var(--primary); }
+        .nav-btn:hover { background: var(--background); color: var(--text-main); }
+        .nav-btn.active { background: var(--accent); color: #ffffff; }
 
-        /* --- Content Area --- */
-        .content-area {
-            flex: 1; padding: 40px 60px; overflow-y: auto;
-            background-color: transparent; cursor: grab; scroll-behavior: smooth;
+        /* W3Schools-style Collapsible Accordion Modules in Deep Mode */
+        .acc-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            padding: 9px 10px;
+            margin-top: 4px;
+            border: none;
+            background: var(--background);
+            color: var(--text-main);
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-align: left;
+            cursor: pointer;
+            font-family: inherit;
+            gap: 6px;
         }
-        .content-area:active { cursor: grabbing; } 
+        .acc-header:hover { background: var(--primary-light); color: var(--primary); }
+        .acc-chevron { font-size: 0.7rem; transition: transform 0.2s; flex-shrink: 0; }
+        .acc-group.open .acc-chevron { transform: rotate(90deg); }
+        .acc-body {
+            display: none;
+            flex-direction: column;
+            gap: 2px;
+            padding: 4px 0 4px 8px;
+            border-left: 2px solid var(--border);
+            margin-left: 8px;
+        }
+        .acc-group.open .acc-body { display: flex; }
+
+        .deep-lesson-btn { font-size: 0.84rem; padding: 8px 10px; font-weight: 500; }
+        .deep-lesson-btn.done:not(.active) { color: var(--accent); }
+
+        /* =========================================
+           3. CONTENT AREA & CARDS
+           ========================================= */
+        .content-area {
+            flex: 1;
+            padding: 28px 40px 56px 40px;
+            overflow-y: auto;
+            scroll-behavior: smooth;
+            position: relative;
+        }
 
         .content-wrapper {
-            max-width: 1100px; margin: 0 auto; position: relative; 
-            z-index: 2; transition: max-width 0.3s ease; animation: fadeIn 0.4s ease forwards;
+            max-width: 1020px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+            animation: fadeIn 0.25s ease forwards;
         }
 
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-        .allow-select { pointer-events: auto; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
 
-        /* --- Topic Cards --- */
+        .watermark-bg {
+            position: fixed;
+            top: 52%;
+            left: 55%;
+            transform: translate(-50%, -50%);
+            width: 38vw;
+            max-width: 360px;
+            opacity: 0.03;
+            pointer-events: none;
+            z-index: 1;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        /* Top & Bottom Prev/Next Row (W3Schools style) */
+        .nextprev-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+        }
+        .nextprev-row.bottom { margin-top: 24px; margin-bottom: 0; }
+
+        .np-btn {
+            padding: 10px 18px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text-main);
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.15s;
+        }
+        .np-btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+        .np-btn.primary {
+            background: var(--accent);
+            color: #ffffff;
+            border-color: var(--accent);
+        }
+        .np-btn.primary:hover:not(:disabled) { background: var(--accent-hover); color: #ffffff; }
+        .np-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+        /* Chapter Header & Topic Cards */
         .chapter-header {
-            background: var(--surface); padding: 30px 40px; border-radius: 16px;
-            box-shadow: var(--shadow-sm); border: 1px solid var(--border);
-            margin-bottom: 40px; border-left: 6px solid var(--primary);
+            background: var(--surface);
+            padding: 24px 28px;
+            border-radius: 14px;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border);
+            border-left: 6px solid var(--primary);
+            margin-bottom: 22px;
         }
-        .chapter-header h1 { color: var(--text-main); font-size: 2.2rem; font-weight: 800; margin: 0; }
+        .chapter-header h1 {
+            color: var(--text-main);
+            font-size: 1.85rem;
+            font-weight: 800;
+            margin: 0;
+            line-height: 1.25;
+        }
 
         .topic-card {
-            background: var(--surface); padding: 35px 40px; border-radius: 16px;
-            box-shadow: var(--shadow-sm); border: 1px solid var(--border);
-            margin-bottom: 35px; transition: transform 0.2s ease, box-shadow 0.2s ease;
+            background: var(--surface);
+            padding: 26px 28px;
+            border-radius: 14px;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border);
+            margin-bottom: 22px;
         }
-        .topic-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); border-color: var(--primary-light); }
-        .topic-card h3 { color: var(--primary); font-size: 1.5rem; margin: 0 0 20px 0; border-bottom: 2px solid var(--background); padding-bottom: 12px; }
-        
-        .topic-text { line-height: 1.8; font-size: 1.15rem; color: #334155; margin-bottom: 20px; }
-        .topic-text p { margin-top: 0; margin-bottom: 15px; }
-        .topic-text ul { padding-left: 20px; margin-bottom: 15px; }
-        .topic-text li { margin-bottom: 8px; }
+        .topic-card h3 {
+            color: var(--primary);
+            font-size: 1.32rem;
+            margin: 0 0 14px 0;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 10px;
+        }
 
-        /* Shortcuts */
+        .topic-text {
+            line-height: 1.75;
+            font-size: 1.03rem;
+            color: var(--text-body);
+            margin-bottom: 16px;
+        }
+        .topic-text p { margin: 0 0 12px 0; }
+        .topic-text ul { padding-left: 20px; margin: 0 0 12px 0; }
+        .topic-text li { margin-bottom: 6px; }
+        .topic-text code {
+            background: var(--primary-light);
+            color: var(--primary);
+            padding: 2px 6px;
+            border-radius: 5px;
+            font-family: Consolas, 'Courier New', monospace;
+            font-size: 0.92em;
+        }
+
         .shortcut-box {
-            background-color: #eef2ff; border-left: 4px solid var(--accent);
-            padding: 16px 20px; margin: 20px 0; border-radius: 0 8px 8px 0;
-            display: flex; align-items: center; gap: 12px; font-size: 1.05rem; color: var(--primary); line-height: 1.6;
+            background: var(--primary-light);
+            border-left: 4px solid var(--primary);
+            padding: 13px 16px;
+            margin: 18px 0 0 0;
+            border-radius: 0 8px 8px 0;
+            font-size: 0.96rem;
+            color: var(--text-main);
+            line-height: 1.6;
         }
 
-        /* --- LIVE CODE PLAYGROUND UI WITH COPY FEATURE --- */
+        /* =========================================
+           4. CODE PLAYGROUND (Desktop Split + Mobile Stacked)
+           ========================================= */
         .code-playground {
-            background: var(--code-bg); border-radius: 12px;
-            border: 1px solid var(--code-border); overflow: hidden;
-            margin: 25px 0; box-shadow: 0 10px 25px rgba(0,0,0,0.2);
-            font-family: 'Inter', sans-serif;
+            background: var(--code-bg);
+            border-radius: 12px;
+            border: 1px solid var(--code-border);
+            overflow: hidden;
+            margin: 20px 0;
+            box-shadow: var(--shadow-md);
         }
 
-        .playground-tabs { display: flex; background: var(--tab-bg); border-bottom: 1px solid var(--code-border); }
+        .playground-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            background: var(--tab-bg);
+            border-bottom: 1px solid var(--code-border);
+            gap: 4px;
+        }
+
+        .playground-tabs {
+            display: flex;
+            align-items: center;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
 
         .playground-tab {
-            padding: 12px 24px; background: transparent; border: none;
-            color: var(--tab-text); font-size: 0.95rem; font-weight: 600;
-            cursor: pointer; transition: 0.2s; border-top: 2px solid transparent;
+            padding: 11px 18px;
+            background: transparent;
+            border: none;
+            color: var(--tab-text);
+            font-size: 0.88rem;
+            font-weight: 700;
+            cursor: pointer;
+            border-top: 2px solid transparent;
+            font-family: inherit;
+            white-space: nowrap;
+        }
+        .playground-tab:hover { color: #ffffff; background: rgba(255, 255, 255, 0.05); }
+        .playground-tab.active {
+            background: var(--code-bg);
+            color: #ffffff;
+            border-top-color: #38bdf8;
+        }
+        .playground-tab.preview-tab { color: #34d399; }
+        .playground-tab.preview-tab.active { border-top-color: #10b981; }
+
+        .pg-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 10px;
         }
 
-        .playground-tab:hover { color: var(--tab-text-active); background: rgba(255,255,255,0.05); }
-        .playground-tab.active { background: var(--code-bg); color: var(--tab-text-active); border-top: 2px solid #38bdf8; }
+        .pg-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            color: #e2e8f0;
+            padding: 6px 11px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: inherit;
+            white-space: nowrap;
+        }
+        .pg-btn:hover { background: rgba(255, 255, 255, 0.2); color: #ffffff; }
+        .pg-btn.run-btn { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+        .pg-btn.run-btn:hover { background: var(--accent-hover); }
+        .pg-btn.split-active { background: #4f46e5; border-color: #4f46e5; color: #ffffff; }
 
-        /* Special style for the Preview tab */
-        .playground-tab.preview-tab { margin-left: auto; color: #10b981; border-left: 1px solid var(--code-border); }
-        .playground-tab.preview-tab.active { border-top: 2px solid #10b981; }
+        .playground-panels {
+            position: relative;
+            min-height: 240px;
+        }
 
-        .playground-panels { position: relative; min-height: 250px; max-height: 400px; }
+        /* Desktop Side-by-Side Split Mode */
+        .code-playground.split-view .playground-panels {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            min-height: 330px;
+        }
+        .code-playground.split-view .preview-iframe {
+            display: block !important;
+            height: 100%;
+            min-height: 330px;
+            border-left: 2px solid var(--code-border);
+        }
 
         .code-panel {
-            display: none; position: relative; padding: 20px; margin: 0;
-            overflow-y: auto; height: 100%;
+            display: none;
+            position: relative;
+            padding: 16px;
+            max-height: 360px;
+            overflow-y: auto;
         }
         .code-panel.active { display: block; }
-        
         .code-panel pre {
-            margin: 0; font-family: 'Consolas', 'Courier New', monospace;
-            font-size: 1.05rem; line-height: 1.6; color: #d4d4d4; white-space: pre-wrap;
+            margin: 0;
+            font-family: Consolas, 'Courier New', monospace;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            color: #d4d4d4;
+            white-space: pre-wrap;
+            word-break: break-word;
         }
 
-        /* The New Copy Code Button Enhancement */
         .copy-btn {
-            position: absolute; top: 15px; right: 15px;
-            background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);
-            color: #d4d4d4; padding: 6px 12px; border-radius: 6px;
-            cursor: pointer; font-size: 0.85rem; font-weight: 600;
-            transition: all 0.2s; z-index: 10;
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            color: #e2e8f0;
+            padding: 5px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.78rem;
+            font-weight: 700;
+            z-index: 5;
         }
-        .copy-btn:hover { background: rgba(255,255,255,0.2); color: #ffffff; }
+        .copy-btn:hover { background: rgba(255, 255, 255, 0.22); }
+
+        .deep-code-editor {
+            width: 100%;
+            height: 290px;
+            background: var(--code-bg);
+            color: #e2e8f0;
+            border: none;
+            outline: none;
+            resize: vertical;
+            padding: 16px;
+            font-family: Consolas, 'Courier New', monospace;
+            font-size: 0.94rem;
+            line-height: 1.6;
+            tab-size: 2;
+            display: block;
+        }
+        .code-playground.split-view .deep-code-editor { height: 330px; resize: none; }
 
         .preview-iframe {
-            display: none; width: 100%; height: 350px;
-            border: none; background: #ffffff;
+            display: none;
+            width: 100%;
+            height: 320px;
+            border: none;
+            background: #ffffff;
         }
         .preview-iframe.active { display: block; }
 
-        /* --- Dashboard Grid (Home View) --- */
-        .hero { text-align: center; margin-bottom: 50px; background: var(--surface); padding: 50px; border-radius: 16px; border: 1px solid var(--border); box-shadow: var(--shadow-sm); }
-        .hero h1 { font-size: 2.5rem; color: var(--text-main); margin: 0 0 15px 0; }
-        .hero p { color: var(--text-muted); font-size: 1.15rem; margin: 0; }
-        
-        .dashboard-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 24px; pointer-events: auto; }
-        .module-card {
-            background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-            padding: 30px; cursor: pointer; transition: all 0.3s ease; box-shadow: var(--shadow-sm);
-            display: flex; flex-direction: column; align-items: flex-start;
-        }
-        .module-card:hover { transform: translateY(-5px); box-shadow: var(--shadow-lg); border-color: var(--accent); }
-        .card-icon { font-size: 2.2rem; margin-bottom: 20px; background: var(--primary-light); width: 60px; height: 60px; display: flex; align-items: center; justify-content: center; border-radius: 12px; }
-        .module-card h3 { margin: 0 0 10px 0; color: var(--text-main); font-size: 1.25rem; line-height: 1.4; }
-        .module-card span { font-size: 0.9rem; color: var(--text-muted); font-weight: 600; }
-
-        .watermark-bg { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 45vw; max-width: 400px; opacity: 0.03; pointer-events: none; z-index: 1; border-radius: 50%; object-fit: cover; }
-
-        @media (max-width: 768px) {
-            .main-container { flex-direction: column; }
-            .sidebar { width: 100%; height: auto; border-right: none; border-bottom: 1px solid var(--border); flex-direction: row; overflow-x: auto; padding: 12px; gap: 10px;}
-            .sidebar.collapsed { height: 0; padding: 0; border: none; opacity: 0; }
-            .nav-label { display: none; }
-            .nav-btn { white-space: nowrap; padding: 8px 16px; border-radius: 20px; border: 1px solid var(--border); }
-            .content-area { padding: 20px 15px; }
-            .content-wrapper { padding: 0; }
-            .topic-card { padding: 20px; margin-bottom: 20px; }
-            .chapter-header { padding: 20px; }
-            .watermark-bg { width: 70vw; }
-            .playground-tab { padding: 10px 15px; font-size: 0.85rem; }
-        }
-
-        /* --- DEEP MODE UI & LIVE SANDBOX --- */
-        .deep-controls-bar {
-            background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
-            padding: 16px 20px; margin-bottom: 24px; box-shadow: var(--shadow-sm);
-            display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
-        }
-        .deep-track-pills { display: flex; gap: 6px; flex-wrap: wrap; }
-        .track-pill {
-            padding: 6px 14px; border-radius: 20px; border: 1px solid var(--border);
-            background: var(--background); color: var(--text-muted); font-size: 0.85rem;
-            font-weight: 700; cursor: pointer; transition: all 0.2s;
-        }
-        .track-pill:hover { border-color: var(--primary); color: var(--primary); }
-        .track-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-        .track-pill.html.active { background: #ea580c; border-color: #ea580c; }
-        .track-pill.css.active { background: #0284c7; border-color: #0284c7; }
-        .track-pill.js.active { background: #ca8a04; border-color: #ca8a04; }
-
-        .deep-select {
-            flex: 1; min-width: 220px; padding: 10px 14px; border-radius: 8px;
-            border: 1px solid var(--border); background: var(--background);
-            color: var(--text-main); font-size: 0.95rem; font-weight: 600;
-            font-family: inherit; outline: none; cursor: pointer;
-        }
-        .deep-select:focus { border-color: var(--primary); }
-        .deep-progress-badge {
-            background: #dcfce7; color: #166534; padding: 6px 12px; border-radius: 20px;
-            font-size: 0.85rem; font-weight: 700; white-space: nowrap;
-        }
+        /* Deep Mode Tags & Quiz */
         .deep-track-tag {
-            display: inline-block; padding: 4px 12px; border-radius: 20px;
-            font-size: 0.8rem; font-weight: 700; margin-bottom: 10px; letter-spacing: 0.03em;
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 0.76rem;
+            font-weight: 800;
+            margin-bottom: 8px;
+            letter-spacing: 0.03em;
         }
         .deep-track-tag.HTML { background: #ffedd5; color: #c2410c; }
-        .deep-track-tag.CSS { background: #e0f2fe; color: #0369a1; }
-        .deep-track-tag.JS { background: #fef9c3; color: #a16207; }
-
-        .deep-code-editor {
-            width: 100%; height: 270px; background: var(--code-bg); color: #e2e8f0;
-            border: none; outline: none; resize: vertical; padding: 18px;
-            font-family: 'Consolas', 'Courier New', monospace; font-size: 0.98rem;
-            line-height: 1.6; tab-size: 2; display: block;
-        }
-        .deep-pg-actions {
-            display: flex; align-items: center; gap: 6px; margin-left: auto; padding: 6px 10px;
-        }
-        .deep-pg-btn {
-            background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);
-            color: #e2e8f0; padding: 6px 12px; border-radius: 6px; font-size: 0.82rem;
-            font-weight: 600; cursor: pointer; transition: 0.2s; font-family: inherit;
-        }
-        .deep-pg-btn:hover { background: rgba(255,255,255,0.2); color: #fff; }
-        .deep-pg-btn.run-btn { background: #10b981; border-color: #10b981; color: #fff; }
-        .deep-pg-btn.run-btn:hover { background: #059669; }
+        .deep-track-tag.CSS  { background: #e0f2fe; color: #0369a1; }
+        .deep-track-tag.JS   { background: #fef9c3; color: #a16207; }
 
         .deep-quiz-box {
-            background: #f8fafc; border: 1px solid var(--border); border-radius: 12px;
-            padding: 24px; margin-top: 24px;
+            background: var(--background);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 22px;
         }
-        .deep-quiz-box h4 { margin: 0 0 12px 0; color: var(--primary); font-size: 1.15rem; }
-        .deep-quiz-q { font-size: 1.05rem; font-weight: 600; color: var(--text-main); margin-bottom: 14px; line-height: 1.5; }
+        .deep-quiz-box h4 { margin: 0 0 10px 0; color: var(--primary); font-size: 1.08rem; }
+        .deep-quiz-q { font-size: 1rem; font-weight: 600; color: var(--text-main); margin-bottom: 12px; line-height: 1.5; }
         .deep-quiz-opt {
-            display: block; width: 100%; text-align: left; padding: 12px 16px;
-            margin-bottom: 8px; border-radius: 8px; border: 1px solid var(--border);
-            background: var(--surface); color: var(--text-main); font-size: 0.98rem;
-            font-family: inherit; cursor: pointer; transition: all 0.2s;
+            display: block;
+            width: 100%;
+            text-align: left;
+            padding: 11px 14px;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text-main);
+            font-size: 0.94rem;
+            font-family: inherit;
+            cursor: pointer;
+            transition: border-color 0.15s, background 0.15s;
         }
         .deep-quiz-opt:hover:not(:disabled) { border-color: var(--primary); background: var(--primary-light); }
         .deep-quiz-opt.correct { background: #dcfce7 !important; border-color: #16a34a !important; color: #14532d !important; font-weight: 700; }
-        .deep-quiz-opt.wrong { background: #fee2e2 !important; border-color: #dc2626 !important; color: #7f1d1d !important; }
+        .deep-quiz-opt.wrong   { background: #fee2e2 !important; border-color: #dc2626 !important; color: #7f1d1d !important; }
         .deep-quiz-feedback {
-            margin-top: 12px; padding: 12px 16px; border-radius: 8px;
-            font-size: 0.95rem; line-height: 1.5; display: none;
+            margin-top: 10px;
+            padding: 12px 14px;
+            border-radius: 8px;
+            font-size: 0.92rem;
+            line-height: 1.5;
+            display: none;
         }
         .deep-quiz-feedback.show { display: block; }
-        .deep-quiz-feedback.ok { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+        .deep-quiz-feedback.ok  { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
         .deep-quiz-feedback.err { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
 
-        .deep-nav-footer {
-            display: flex; justify-content: space-between; align-items: center;
-            gap: 12px; margin-top: 28px; flex-wrap: wrap;
+        /* =========================================
+           5. DASHBOARD & ENTRY VIEW
+           ========================================= */
+        .hero {
+            text-align: center;
+            margin-bottom: 26px;
+            background: var(--surface);
+            padding: 36px 28px;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-sm);
         }
-        .deep-nav-btn {
-            padding: 12px 22px; border-radius: 8px; border: 1px solid var(--border);
-            background: var(--surface); color: var(--text-main); font-weight: 700;
-            font-size: 0.95rem; cursor: pointer; font-family: inherit; transition: 0.2s;
-        }
-        .deep-nav-btn:hover:not(:disabled) { border-color: var(--primary); color: var(--primary); }
-        .deep-nav-btn.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
-        .deep-nav-btn.primary:hover:not(:disabled) { background: #4338ca; color: #fff; }
-        .deep-nav-btn:disabled { opacity: 0.4; cursor: not-allowed; }
-        .deep-mod-label {
-            font-size: 0.72rem; text-transform: uppercase; font-weight: 700;
-            color: var(--primary); margin: 12px 0 4px 10px; letter-spacing: 0.04em;
-        }
-        .deep-lesson-btn { font-size: 0.88rem; padding: 9px 14px; }
-        .deep-lesson-btn.done { color: #059669; }
+        .hero h1 { font-size: 2.1rem; color: var(--text-main); margin: 0 0 10px 0; }
+        .hero p { color: var(--text-muted); font-size: 1.05rem; margin: 0 0 20px 0; }
+        .hero-actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
 
-        /* --- Perfect Print & PDF Export Styling --- */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 18px;
+        }
+        .module-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 22px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+        .module-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); border-color: var(--primary); }
+        .module-card.deep-highlight { border-color: var(--accent); border-width: 2px; }
+        .card-icon {
+            font-size: 1.8rem;
+            margin-bottom: 14px;
+            background: var(--primary-light);
+            width: 52px;
+            height: 52px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+        }
+        .module-card h3 { margin: 0 0 8px 0; color: var(--text-main); font-size: 1.12rem; line-height: 1.35; }
+        .module-card span { font-size: 0.88rem; color: var(--text-muted); font-weight: 600; }
+
+        /* Sticky Mobile Bottom Bar (Hidden on Computer View) */
+        .mobile-bottom-bar {
+            display: none;
+        }
+
+        /* =========================================
+           6. MOBILE SCREEN VIEW (<= 900px)
+              Completely separate mobile UX without
+              removing any content or functionality
+           ========================================= */
+        @media (max-width: 900px) {
+            :root {
+                --header-h: 52px;
+                --subnav-h: 38px;
+            }
+
+            .header { padding: 0 10px; gap: 6px; }
+            .brand img.logo { width: 30px; height: 30px; }
+            .brand-title { font-size: 0.98rem; }
+
+            /* Hide desktop search & desktop-only buttons from crowded top bar */
+            .search-wrap,
+            .desktop-only-btn,
+            .subnav-progress,
+            .split-view-btn { display: none !important; }
+
+            .mobile-only-btn { display: inline-flex; }
+
+            .top-pill-btn { padding: 6px 11px; font-size: 0.78rem; }
+
+            /* Off-canvas Slide-Over Drawer for Mobile */
+            .sidebar {
+                position: fixed;
+                top: 0;
+                left: 0;
+                height: 100vh;
+                height: 100dvh;
+                width: 84vw !important;
+                max-width: 310px;
+                z-index: 1000;
+                transform: translateX(-105%);
+                border-right: 1px solid var(--border);
+                box-shadow: var(--shadow-lg);
+            }
+            .sidebar.mobile-open {
+                transform: translateX(0);
+            }
+            .sidebar-header-mobile { display: flex; }
+            .sidebar-footer-mobile { display: flex; }
+
+            /* Clean Full-Width Mobile Reading Space */
+            .content-area {
+                padding: 14px 12px 84px 12px;
+            }
+
+            .hero { padding: 24px 16px; margin-bottom: 16px; }
+            .hero h1 { font-size: 1.45rem; }
+            .hero p { font-size: 0.95rem; }
+            .dashboard-grid { grid-template-columns: 1fr; gap: 12px; }
+            .module-card { padding: 18px; }
+
+            .chapter-header { padding: 16px; margin-bottom: 14px; border-left-width: 4px; }
+            .chapter-header h1 { font-size: 1.32rem; }
+
+            .topic-card { padding: 16px; margin-bottom: 14px; border-radius: 12px; }
+            .topic-card h3 { font-size: 1.12rem; }
+            .topic-text { font-size: 0.97rem; line-height: 1.7; }
+
+            /* Hide top/bottom desktop Prev/Next on mobile since sticky bottom bar handles it */
+            .nextprev-row { display: none; }
+
+            /* Mobile Playground: Clean 2-Row Stacked Toolbar */
+            .playground-header { flex-direction: column; align-items: stretch; gap: 0; }
+            .playground-tabs { width: 100%; border-bottom: 1px solid var(--code-border); }
+            .playground-tab { flex: 1; text-align: center; padding: 10px 8px; font-size: 0.82rem; }
+            .pg-actions { width: 100%; justify-content: space-between; padding: 8px 10px; }
+            .pg-btn { flex: 1; text-align: center; padding: 8px 6px; font-size: 0.8rem; }
+
+            .code-playground.split-view .playground-panels { display: block; }
+            .deep-code-editor { height: 220px; font-size: 0.86rem; padding: 12px; }
+            .preview-iframe { height: 280px; }
+
+            /* Sticky Native-Style Bottom Bar on Mobile */
+            .mobile-bottom-bar {
+                display: flex;
+                position: fixed;
+                bottom: 0;
+                left: 0;
+                right: 0;
+                height: 58px;
+                background: var(--surface);
+                border-top: 1px solid var(--border);
+                box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.08);
+                z-index: 500;
+                align-items: center;
+                justify-content: space-around;
+                padding: 6px 8px;
+                gap: 6px;
+            }
+            .mb-btn {
+                flex: 1;
+                height: 42px;
+                border-radius: 8px;
+                border: 1px solid var(--border);
+                background: var(--background);
+                color: var(--text-main);
+                font-family: inherit;
+                font-size: 0.8rem;
+                font-weight: 700;
+                cursor: pointer;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                gap: 4px;
+                white-space: nowrap;
+            }
+            .mb-btn.primary { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+            .mb-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+            .watermark-bg { width: 70vw; left: 50%; }
+        }
+
+        /* =========================================
+           7. PRINT / PDF EXPORT STYLING
+           ========================================= */
         @media print {
-            * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; color-adjust: exact !important; }
-
-            body, .main-container { height: auto; overflow: visible; display: block; background-color: transparent !important; }
-            .sidebar, .header, .action-btns, .dashboard-grid, .hero, .copy-btn, .deep-controls-bar, .deep-pg-actions, .deep-quiz-box, .deep-nav-footer { display: none !important; }
-            .content-area { padding: 0; cursor: auto; background-color: transparent !important; }
-            .content-wrapper { margin: 0; padding: 0; box-shadow: none; border: none; max-width: 100%; background: transparent !important; }
-            
-            .topic-card { box-shadow: none !important; border: none !important; padding: 0 !important; margin-bottom: 40px !important; background: transparent !important; page-break-inside: avoid; }
-            .chapter-header { box-shadow: none !important; border: none !important; padding: 0 !important; margin-bottom: 20px !important; background: transparent !important; border-left: none !important; page-break-before: always;}
-            .note-section { pointer-events: auto; }
-            .watermark-bg { display: block; opacity: 0.08; width: 60vw; max-width: 600px; }
-            
-            h1 { color: #000 !important; padding: 0; margin-bottom: 10px; }
-            h1:first-of-type { page-break-before: auto; }
-            h3 { color: #000 !important; border-bottom: 1px solid #ccc; padding-bottom: 5px; margin-bottom: 10px; }
-            p, .topic-text { color: #000 !important; }
-            img { page-break-inside: avoid; border: none; max-width: 100%; }
-            .shortcut-box { border: 1px solid #000 !important; background: transparent !important; color: #000 !important; }
-            kbd { border: 1px solid #000 !important; box-shadow: none !important; background: transparent !important; color: #000 !important; }
-
-            .playground-tabs { display: none !important; } 
-            .code-playground { border: none !important; box-shadow: none !important; background: transparent !important; margin: 20px 0 !important; page-break-inside: avoid; }
-            .playground-panels { display: block !important; height: auto !important; max-height: none !important; overflow: visible !important; }
-            
-            .code-panel { 
-                display: block !important; background: #1e1e1e !important; border: 1px solid #333333 !important; 
-                padding: 15px !important; margin-bottom: 15px !important; height: auto !important; max-height: none !important; 
-                page-break-inside: avoid; overflow: visible !important;
-            }
-            .code-panel pre { color: #d4d4d4 !important; white-space: pre-wrap !important; }
-            
-            .code-panel[id^="html-panel"]::before { content: "📄 HTML Code:"; display: block; font-weight: bold; margin-bottom: 10px; color: #38bdf8; border-bottom: 1px solid #333333; padding-bottom: 5px;}
-            .code-panel[id^="css-panel"]::before { content: "🎨 CSS Code:"; display: block; font-weight: bold; margin-bottom: 10px; color: #d7ba7d; border-bottom: 1px solid #333333; padding-bottom: 5px;}
-            .code-panel[id^="js-panel"]::before { content: "⚡ JavaScript Code:"; display: block; font-weight: bold; margin-bottom: 10px; color: #c586c0; border-bottom: 1px solid #333333; padding-bottom: 5px;}
-            
-            .preview-iframe { 
-                display: block !important; width: 100% !important; height: 350px !important; 
-                border: 2px solid #000 !important; background: #ffffff !important; margin-top: 15px !important; 
-                margin-bottom: 20px !important; page-break-inside: avoid; visibility: visible !important; opacity: 1 !important;
-            }
+            * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+            body, .main-container { height: auto; overflow: visible; display: block; background: #fff !important; color: #000 !important; }
+            .header, .subtopnav, .mobile-search-bar, .sidebar, .drawer-backdrop, .mobile-bottom-bar, .nextprev-row, .copy-btn, .pg-actions, .deep-quiz-box, .hero-actions { display: none !important; }
+            .content-area { padding: 0; overflow: visible; }
+            .content-wrapper { max-width: 100%; }
+            .topic-card, .chapter-header { box-shadow: none !important; border: none !important; padding: 0 !important; margin-bottom: 24px !important; background: transparent !important; page-break-inside: avoid; }
+            h1, h3, p, .topic-text { color: #000 !important; }
+            .playground-header { display: none !important; }
+            .code-playground { border: none !important; box-shadow: none !important; background: transparent !important; }
+            .code-panel { display: block !important; background: #1e1e1e !important; padding: 12px !important; margin-bottom: 12px !important; max-height: none !important; }
+            .code-panel pre { color: #d4d4d4 !important; }
+            .preview-iframe { display: block !important; height: 320px !important; border: 1px solid #000 !important; }
         }
     </style>
 </head>
 <body>
 
-    <!-- Header -->
+    <!-- Top Header -->
     <div class="header">
         <div class="brand">
-            <button id="sidebar-toggle" class="toggle-btn" onclick="toggleSidebar()" title="Hide/Show Menu">
-                <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <button id="sidebar-toggle" class="icon-btn" onclick="toggleSidebar()" title="Open/Close Menu" aria-label="Toggle Menu">
+                <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"></path>
                 </svg>
             </button>
             <img src="logo.png" alt="Excellent Institute Logo" class="logo" id="mainLogo" onclick="loadDashboard()">
-            <h2 onclick="loadDashboard()">Excellent Institute</h2>
+            <h2 class="brand-title" onclick="loadDashboard()">Excellent Institute</h2>
         </div>
-        <div class="action-btns">
-            <button onclick="window.print()">🖨️ Print / PDF</button>
+
+        <!-- Desktop Global Search -->
+        <div class="search-wrap">
+            <input type="text" id="desktop-search" placeholder="Search HTML, CSS, JS topics..." autocomplete="off" oninput="handleSearch(this.value, 'desktop-search-results')" onfocus="handleSearch(this.value, 'desktop-search-results')">
+            <span class="search-icon-inside">🔍</span>
+            <div id="desktop-search-results" class="search-results"></div>
+        </div>
+
+        <div class="header-actions">
+            <button id="mode-switch-btn" class="top-pill-btn" onclick="toggleStudyMode()">🚀 Deep Mode</button>
+            <button class="icon-btn mobile-only-btn" onclick="toggleMobileSearch()" title="Search" aria-label="Search">🔍</button>
+            <button id="theme-toggle-btn" class="icon-btn" onclick="toggleDarkMode()" title="Toggle Dark Mode" aria-label="Toggle Dark Mode">🌓</button>
+            <button class="top-pill-btn secondary desktop-only-btn" onclick="window.print()">🖨️ Print / PDF</button>
+        </div>
+    </div>
+
+    <!-- Mobile Expandable Search Overlay -->
+    <div id="mobile-search-bar" class="mobile-search-bar">
+        <input type="text" id="mobile-search-input" placeholder="Search any lesson or topic..." autocomplete="off" oninput="handleSearch(this.value, 'mobile-search-results')">
+        <button class="mobile-search-close" onclick="toggleMobileSearch()" aria-label="Close Search">✕</button>
+        <div id="mobile-search-results" class="search-results" style="left:14px; right:14px;"></div>
+    </div>
+
+    <!-- W3Schools-Style Dark Subject Bar -->
+    <div class="subtopnav">
+        <div class="subtopnav-links">
+            <button class="subnav-btn active" id="sub-home" onclick="loadDashboard()">🏠 HOME</button>
+            <button class="subnav-btn" id="sub-notes" onclick="openQuickNotes()">📘 QUICK NOTES</button>
+            <button class="subnav-btn" id="sub-HTML" onclick="openDeepTrack('HTML')">HTML</button>
+            <button class="subnav-btn" id="sub-CSS" onclick="openDeepTrack('CSS')">CSS</button>
+            <button class="subnav-btn" id="sub-JS" onclick="openDeepTrack('JS')">JAVASCRIPT</button>
+            <button class="subnav-btn" id="sub-ALL" onclick="openDeepTrack('ALL')">ALL LESSONS</button>
+        </div>
+        <div class="subnav-progress" title="Deep Mode Course Progress">
+            <div class="progress-track"><div class="progress-fill" id="top-progress-fill"></div></div>
+            <span id="top-progress-text">0 / 72</span>
         </div>
     </div>
 
     <img src="logo.png" alt="Watermark" class="watermark-bg" id="watermarkLogo">
 
     <div class="main-container">
-        
-        <!-- Sidebar -->
-        <div class="sidebar" id="main-sidebar">
-            <div class="nav-label">Course Modules</div>
-            <button class="nav-btn active" onclick="loadDashboard()" id="home-btn">🏠 Dashboard</button>
-            <div id="nav-container" style="display: flex; flex-direction: column; gap: 6px;">
-                <!-- JavaScript will inject chapter buttons here -->
+        <!-- Mobile Slide-Over Backdrop -->
+        <div id="drawer-backdrop" class="drawer-backdrop" onclick="closeMobileDrawer()"></div>
+
+        <!-- Sidebar (Fixed left on Computer / Slide-over Drawer on Mobile) -->
+        <aside class="sidebar" id="main-sidebar">
+            <div class="sidebar-header-mobile">
+                <span id="drawer-title">📚 Course Menu</span>
+                <button class="icon-btn" onclick="closeMobileDrawer()" aria-label="Close Menu">✕</button>
             </div>
-        </div>
+
+            <div class="sidebar-scroll">
+                <div class="nav-label" id="sidebar-label">Course Modules</div>
+                <button class="nav-btn active" onclick="loadDashboard()" id="home-btn">🏠 Dashboard</button>
+                <div id="nav-container"></div>
+            </div>
+
+            <div class="sidebar-footer-mobile">
+                <button class="top-pill-btn secondary" style="flex:1; justify-content:center;" onclick="closeMobileDrawer(); window.print();">🖨️ Print / PDF</button>
+                <button class="top-pill-btn" style="flex:1; justify-content:center;" onclick="closeMobileDrawer(); toggleStudyMode();" id="drawer-mode-btn">🚀 Deep Mode</button>
+            </div>
+        </aside>
 
         <!-- Content Display Area -->
-        <div class="content-area" id="content-display">
-            <!-- JavaScript will inject theory and live code here -->
-        </div>
+        <main class="content-area" id="content-display"></main>
     </div>
 
-    <!-- Link to Content Data -->
+    <!-- Sticky Mobile Bottom Bar (Visible ONLY on Mobile View <= 900px) -->
+    <nav class="mobile-bottom-bar" id="mobile-bottom-bar">
+        <button class="mb-btn" id="mb-prev" onclick="mobileNavPrev()" disabled>❮ Prev</button>
+        <button class="mb-btn" id="mb-menu" onclick="toggleSidebar()">📑 Menu</button>
+        <button class="mb-btn" id="mb-mid" onclick="mobileNavMid()">🏠 Home</button>
+        <button class="mb-btn primary" id="mb-next" onclick="mobileNavNext()" disabled>Next ❯</button>
+    </nav>
+
+    <!-- Course Content Data Files -->
     <script src="pgdca-web-data.js?v=1"></script>
     <script src="web-deep-data.js?v=1"></script>
-    
-    <!-- Application Logic -->
+
     <script>
         const navContainer = document.getElementById('nav-container');
         const contentDisplay = document.getElementById('content-display');
         const sidebar = document.getElementById('main-sidebar');
-        
-        // PGDCA Exclusive Lock
-        let isPgdcaUnlocked = false; 
+        const drawerBackdrop = document.getElementById('drawer-backdrop');
+
+        // App State
+        let isPgdcaUnlocked = false;
+        let currentMode = 'notes'; // 'notes' | 'deep'
+        let currentView = 'dashboard'; // 'entry' | 'dashboard' | 'chapter' | 'deep'
+        let currentChapterIdx = 0;
+        let activeTrackFilter = 'ALL';
+        let flatDeepLessons = [];
+        let currentDeepIdx = 0;
+        let currentDeepTab = 'html';
+        let isSplitView = false;
+        let pendingUnlockAction = null;
+        let completedDeepLessons = new Set(JSON.parse(localStorage.getItem('web_deep_completed') || '[]'));
 
         // Universal Data Hook for Flutter Offline PDF Builder
         function getCourseData() {
             return typeof webBookData !== 'undefined' ? webBookData : null;
         }
 
-        // 1. Initialize Application
-        function renderNotesSidebar() {
-            navContainer.innerHTML = '';
-            webBookData.forEach((chapter, index) => {
-                const btn = document.createElement('button');
-                btn.className = 'nav-btn note-nav-btn';
-
-                if (chapter.isDeepMode) {
-                    btn.style.cssText = 'margin-top: 6px; background: var(--primary-light); color: var(--primary); font-weight: 700;';
-                    btn.innerHTML = isPgdcaUnlocked ? '🚀 Deep Mode' : '🔒 Deep Mode';
-                } else {
-                    let displayIcon = isPgdcaUnlocked ? '💻' : '🔒';
-                    btn.innerHTML = `${displayIcon} ${chapter.title.split(':')[0]}`;
-                }
-
-                btn.onclick = () => loadContent(index, btn);
-                navContainer.appendChild(btn);
-            });
+        function isMobileViewport() {
+            return window.innerWidth <= 900;
         }
 
-        function initApp() {
-            if (isMobileApp()) {
-                isPgdcaUnlocked = true;
+        function escapeHtml(unsafe) {
+            return String(unsafe || '')
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        // ==========================================
+        // 1. THEME, SIDEBAR & DRAWER CONTROLS
+        // ==========================================
+        function applySavedTheme() {
+            if (localStorage.getItem('excellent_web_theme') === 'dark') {
+                document.body.classList.add('dark-mode');
             }
-            if (typeof webBookData === 'undefined' || webBookData.length === 0) {
-                contentDisplay.innerHTML = `<h2 style="color:red; text-align:center; padding:50px;">Awaiting pgdca-web-data.js File...</h2>`;
+        }
+
+        function toggleDarkMode() {
+            const isDark = document.body.classList.toggle('dark-mode');
+            localStorage.setItem('excellent_web_theme', isDark ? 'dark' : 'light');
+        }
+
+        function toggleSidebar() {
+            if (isMobileViewport()) {
+                const open = sidebar.classList.toggle('mobile-open');
+                drawerBackdrop.classList.toggle('show', open);
+            } else {
+                sidebar.classList.toggle('desktop-collapsed');
+            }
+        }
+
+        function closeMobileDrawer() {
+            sidebar.classList.remove('mobile-open');
+            drawerBackdrop.classList.remove('show');
+        }
+
+        function toggleMobileSearch() {
+            const bar = document.getElementById('mobile-search-bar');
+            const isOpen = bar.classList.toggle('open');
+            if (isOpen) {
+                document.getElementById('mobile-search-input').focus();
+            } else {
+                document.getElementById('mobile-search-results').classList.remove('open');
+            }
+        }
+
+        // Close search dropdown when clicking outside
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.search-wrap') && !e.target.closest('.mobile-search-bar')) {
+                document.getElementById('desktop-search-results')?.classList.remove('open');
+                document.getElementById('mobile-search-results')?.classList.remove('open');
+            }
+        });
+
+        // ==========================================
+        // 2. HEADER, SUBNAV & PROGRESS SYNC
+        // ==========================================
+        function updateChromeUI() {
+            const modeBtn = document.getElementById('mode-switch-btn');
+            const drawerModeBtn = document.getElementById('drawer-mode-btn');
+            const sidebarLabel = document.getElementById('sidebar-label');
+            const drawerTitle = document.getElementById('drawer-title');
+
+            if (currentMode === 'deep') {
+                modeBtn.innerHTML = '📘 Quick Notes';
+                if (drawerModeBtn) drawerModeBtn.innerHTML = '📘 Quick Notes';
+                sidebarLabel.textContent = activeTrackFilter === 'ALL' ? 'Deep Mode (72 Lessons)' : `${activeTrackFilter} Tutorial`;
+                if (drawerTitle) drawerTitle.textContent = '🚀 Deep Mode Lessons';
+            } else {
+                modeBtn.innerHTML = '🚀 Deep Mode';
+                if (drawerModeBtn) drawerModeBtn.innerHTML = '🚀 Deep Mode';
+                sidebarLabel.textContent = 'Course Modules';
+                if (drawerTitle) drawerTitle.textContent = '📚 Course Modules';
+            }
+
+            // Highlight active top subnav pill
+            document.querySelectorAll('.subnav-btn').forEach(b => b.classList.remove('active'));
+            if (currentView === 'dashboard' || currentView === 'entry') {
+                document.getElementById('sub-home')?.classList.add('active');
+            } else if (currentMode === 'notes') {
+                document.getElementById('sub-notes')?.classList.add('active');
+            } else {
+                document.getElementById(`sub-${activeTrackFilter}`)?.classList.add('active');
+            }
+
+            // Progress bar
+            const total = flatDeepLessons.length || 72;
+            const done = completedDeepLessons.size;
+            const pct = total ? Math.round((done / total) * 100) : 0;
+            const fill = document.getElementById('top-progress-fill');
+            const txt = document.getElementById('top-progress-text');
+            if (fill) fill.style.width = `${pct}%`;
+            if (txt) txt.textContent = `${done} / ${total}`;
+
+            // Mobile bottom bar state
+            const mbPrev = document.getElementById('mb-prev');
+            const mbMid = document.getElementById('mb-mid');
+            const mbNext = document.getElementById('mb-next');
+            if (!mbPrev || !mbMid || !mbNext) return;
+
+            if (currentView === 'deep') {
+                const isDone = completedDeepLessons.has(currentDeepIdx);
+                mbPrev.disabled = currentDeepIdx <= 0;
+                mbNext.disabled = currentDeepIdx >= flatDeepLessons.length - 1;
+                mbMid.textContent = isDone ? '✅ Done' : '☑️ Done';
+            } else if (currentView === 'chapter') {
+                const notesCount = getNotesChaptersCount();
+                mbPrev.disabled = currentChapterIdx <= 0;
+                mbNext.disabled = currentChapterIdx >= notesCount - 1;
+                mbMid.textContent = '🏠 Home';
+            } else {
+                mbPrev.disabled = true;
+                mbNext.disabled = true;
+                mbMid.textContent = '🚀 Deep';
+            }
+        }
+
+        function getNotesChaptersCount() {
+            if (typeof webBookData === 'undefined') return 0;
+            return webBookData.filter(ch => !ch.isDeepMode).length;
+        }
+
+        function mobileNavPrev() {
+            if (currentView === 'deep' && currentDeepIdx > 0) loadDeepLesson(currentDeepIdx - 1);
+            else if (currentView === 'chapter' && currentChapterIdx > 0) loadContent(currentChapterIdx - 1);
+        }
+
+        function mobileNavNext() {
+            if (currentView === 'deep' && currentDeepIdx < flatDeepLessons.length - 1) loadDeepLesson(currentDeepIdx + 1);
+            else if (currentView === 'chapter' && currentChapterIdx < getNotesChaptersCount() - 1) loadContent(currentChapterIdx + 1);
+        }
+
+        function mobileNavMid() {
+            if (currentView === 'deep') toggleLessonComplete(currentDeepIdx);
+            else if (currentView === 'chapter') loadDashboard();
+            else openDeepTrack('ALL');
+        }
+
+        // ==========================================
+        // 3. GLOBAL SEARCH (Notes + 72 Deep Lessons)
+        // ==========================================
+        function handleSearch(query, resultContainerId) {
+            const box = document.getElementById(resultContainerId);
+            if (!box) return;
+            const q = (query || '').trim().toLowerCase();
+            if (!q) {
+                box.classList.remove('open');
+                box.innerHTML = '';
                 return;
             }
 
-            // Attach Deep Mode flag at runtime (keeps pgdca-web-data.js clean for mobile app extractor)
+            const hits = [];
+            if (typeof webBookData !== 'undefined') {
+                webBookData.forEach((ch, chIdx) => {
+                    if (ch.isDeepMode) return;
+                    if (ch.title.toLowerCase().includes(q)) {
+                        hits.push({ label: ch.title, badge: 'NOTES', action: `selectSearchResult('chapter', ${chIdx})` });
+                    }
+                    (ch.topics || []).forEach((t, tIdx) => {
+                        if (t.heading.toLowerCase().includes(q)) {
+                            hits.push({ label: t.heading, badge: 'NOTES', action: `selectSearchResult('topic', ${chIdx}, ${tIdx})` });
+                        }
+                    });
+                });
+            }
+
+            flatDeepLessons.forEach(item => {
+                if (item.lesson.title.toLowerCase().includes(q) || item.moduleTitle.toLowerCase().includes(q)) {
+                    hits.push({
+                        label: `${item.flatIdx + 1}. ${item.lesson.title}`,
+                        badge: item.track,
+                        action: `selectSearchResult('deep', ${item.flatIdx})`
+                    });
+                }
+            });
+
+            if (hits.length === 0) {
+                box.innerHTML = `<div style="padding:12px; color:var(--text-muted); font-size:0.86rem;">No matching lessons found.</div>`;
+            } else {
+                box.innerHTML = hits.slice(0, 14).map(h => `
+                    <button class="search-item" onclick="${h.action}">
+                        <span>${escapeHtml(h.label)}</span>
+                        <span class="search-badge ${h.badge}">${h.badge}</span>
+                    </button>
+                `).join('');
+            }
+            box.classList.add('open');
+        }
+
+        window.selectSearchResult = function(type, idx, subIdx) {
+            document.getElementById('desktop-search-results')?.classList.remove('open');
+            document.getElementById('mobile-search-results')?.classList.remove('open');
+            document.getElementById('mobile-search-bar')?.classList.remove('open');
+            if (type === 'chapter') {
+                loadContent(idx);
+            } else if (type === 'topic') {
+                loadContent(idx, null, subIdx);
+            } else if (type === 'deep') {
+                openDeepLessonDirect(idx);
+            }
+        };
+
+        // ==========================================
+        // 4. INITIALIZATION & MOBILE APP ROUTING FIX
+        // ==========================================
+        function initApp() {
+            applySavedTheme();
+            if (isMobileApp()) {
+                isPgdcaUnlocked = true;
+            }
+
+            if (typeof webBookData === 'undefined' || webBookData.length === 0) {
+                contentDisplay.innerHTML = `<h2 style="color:#ef4444; text-align:center; padding:50px;">Awaiting pgdca-web-data.js File...</h2>`;
+                return;
+            }
+
             webBookData.forEach(ch => {
                 if (ch.id === 'module7') ch.isDeepMode = true;
             });
@@ -540,209 +1397,398 @@
             buildDeepIndex();
             renderNotesSidebar();
 
-            // When opened with ?chapter=N (like ?chapter=6 from Mobile App), open it directly
-            const chParam = new URLSearchParams(window.location.search).get('chapter');
-            if (chParam !== null && chParam !== '') {
-                const chIdx = parseInt(chParam, 10);
-                if (!isNaN(chIdx) && (webBookData[chIdx] || chIdx >= 6)) {
-                    const btns = document.querySelectorAll('.note-nav-btn');
-                    loadContent(chIdx, btns[chIdx] || null);
-                    return;
+            // Check URL params (?target=, ?chapter=, ?module=) or #hash from Mobile App
+            if (resolveInitialRoute()) {
+                return;
+            }
+
+            // If opened inside Mobile App without a specific chapter param, go straight to Dashboard
+            if (isMobileApp()) {
+                loadDashboard();
+            } else {
+                loadEntryScreen();
+            }
+        }
+
+        // Handles every Mobile App deep-link format (?target=, ?chapter=, ?module=, #hash)
+        function resolveInitialRoute() {
+            const params = new URLSearchParams(window.location.search);
+            let raw = params.get('target') || params.get('chapter') || params.get('module') || '';
+
+            if (!raw && window.location.hash) {
+                const cleanedHash = decodeURIComponent(window.location.hash.replace(/^#/, '')).trim();
+                if (cleanedHash && cleanedHash.toLowerCase() !== 'admin') {
+                    raw = cleanedHash.replace(/^(target|chapter|module)=/i, '');
                 }
             }
 
-            loadEntryScreen();
+            if (!raw) return false;
+            return openChapterByIdentifier(raw);
         }
 
-        // 2. Sidebar Toggle Logic
-        function toggleSidebar() {
-            sidebar.classList.toggle('collapsed');
-        }
+        function openChapterByIdentifier(raw) {
+            const val = decodeURIComponent(String(raw || '')).trim();
+            if (!val) return false;
+            const lower = val.toLowerCase();
 
-        // 3. Load Entry Screen
-        function loadEntryScreen() {
-            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-
-            let html = `
-            <div class="content-wrapper allow-select" style="text-align: center; margin-top: 5vh; background: var(--surface); padding: 50px; border-radius: 16px; border: 1px solid var(--border); box-shadow: var(--shadow-md);">
-                <h1 style="font-size: 2.8rem; color: var(--primary); margin-bottom: 10px;">Web Design Masterclass</h1>
-                <p style="font-size: 1.2rem; color: var(--text-muted); margin-bottom: 30px;">PGDCA Exclusive: HTML, CSS, and Interactive JavaScript.</p>
-                
-                <div style="background:#1e1e1e; padding:30px; border-radius:12px; max-width:600px; margin:0 auto 40px auto; color:#d4d4d4; font-family:monospace; text-align:left; box-shadow:0 10px 25px rgba(0,0,0,0.2);">
-                    <span style="color:#569cd6;">function</span> <span style="color:#dcdcaa;">startLearning</span>() {<br>
-                    &nbsp;&nbsp;<span style="color:#c586c0;">if</span> (student === <span style="color:#ce9178;">"Ready"</span>) {<br>
-                    &nbsp;&nbsp;&nbsp;&nbsp;console.<span style="color:#dcdcaa;">log</span>(<span style="color:#ce9178;">"Welcome to the Matrix!"</span>);<br>
-                    &nbsp;&nbsp;}<br>
-                    }
-                </div>
-                
-                <button onclick="loadDashboard()" style="background-color: var(--primary); color: white; border: none; padding: 15px 40px; font-size: 1.2rem; border-radius: 8px; cursor: pointer; font-weight: bold; box-shadow: var(--shadow-md);">
-                    Start Coding 🚀
-                </button>
-            </div>`;
-            
-            contentDisplay.innerHTML = html;
-            contentDisplay.scrollTop = 0;
-        }
-
-        // 4. Load Dashboard (Home Grid)
-        function loadDashboard() {
-            if (currentMode === 'deep') {
-                currentMode = 'notes';
-                renderNotesSidebar();
+            // 1. Direct Deep Mode track shortcuts (?target=html / css / js / deep)
+            if (lower === 'deep' || lower === 'deepmode' || lower === 'module7') {
+                openDeepTrack('ALL');
+                return true;
             }
+            if (lower === 'html' || lower === 'css' || lower === 'js' || lower === 'javascript') {
+                openDeepTrack(lower === 'javascript' ? 'JS' : lower.toUpperCase());
+                return true;
+            }
+
+            // 2. Pure numeric index (?chapter=0, ?target=2, ?chapter=6)
+            if (/^\d+$/.test(val)) {
+                const idx = parseInt(val, 10);
+                if (webBookData[idx] || idx >= 6) {
+                    loadContent(idx);
+                    return true;
+                }
+            }
+
+            // 3. Match by chapter id (e.g. ?target=module1 .. module6)
+            const idIdx = webBookData.findIndex(ch => ch.id && ch.id.toLowerCase() === lower);
+            if (idIdx !== -1) {
+                loadContent(idIdx);
+                return true;
+            }
+
+            // 4. Match by chapter title (full or "Module 1" prefix)
+            const titleIdx = webBookData.findIndex(ch =>
+                ch.title.toLowerCase() === lower ||
+                ch.title.split(':')[0].trim().toLowerCase() === lower ||
+                ch.title.toLowerCase().includes(lower)
+            );
+            if (titleIdx !== -1) {
+                loadContent(titleIdx);
+                return true;
+            }
+
+            // 5. Match by specific topic heading inside Quick Notes
+            for (let c = 0; c < webBookData.length; c++) {
+                const topics = webBookData[c].topics || [];
+                const tIdx = topics.findIndex(t => t.heading.toLowerCase() === lower || t.heading.toLowerCase().includes(lower));
+                if (tIdx !== -1) {
+                    loadContent(c, null, tIdx);
+                    return true;
+                }
+            }
+
+            // 6. Match Deep Mode lesson title
+            const deepHit = flatDeepLessons.find(item => item.lesson.title.toLowerCase().includes(lower));
+            if (deepHit) {
+                openDeepLessonDirect(deepHit.flatIdx);
+                return true;
+            }
+
+            return false;
+        }
+
+        window.addEventListener('hashchange', () => {
+            resolveInitialRoute();
+        });
+
+        // ==========================================
+        // 5. SIDEBAR RENDERERS (Notes & Accordion Deep Mode)
+        // ==========================================
+        function renderNotesSidebar() {
+            navContainer.innerHTML = '';
+            webBookData.forEach((chapter, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'nav-btn note-nav-btn';
+                btn.dataset.index = index;
+                btn.dataset.chapterId = chapter.id || '';
+
+                if (chapter.isDeepMode) {
+                    btn.style.cssText = 'margin-top:6px; background:var(--primary-light); color:var(--primary); font-weight:700;';
+                    btn.innerHTML = isPgdcaUnlocked ? '🚀 Deep Mode (72)' : '🔒 Deep Mode';
+                } else {
+                    const icon = isPgdcaUnlocked ? '💻' : '🔒';
+                    btn.innerHTML = `${icon} ${chapter.title.split(':')[0]}: <span style="font-weight:500; opacity:0.85;">${escapeHtml((chapter.title.split(':')[1] || '').trim())}</span>`;
+                }
+
+                btn.onclick = () => loadContent(index, btn);
+                navContainer.appendChild(btn);
+            });
+        }
+
+        function renderDeepSidebar() {
+            navContainer.innerHTML = '';
+
+            const backBtn = document.createElement('button');
+            backBtn.className = 'nav-btn';
+            backBtn.style.cssText = 'background:var(--background); font-weight:700; margin-bottom:6px;';
+            backBtn.innerHTML = '⬅️ Back to Quick Notes';
+            backBtn.onclick = () => openQuickNotes();
+            navContainer.appendChild(backBtn);
+
+            if (typeof webDeepData === 'undefined' || webDeepData.length === 0) return;
+
+            const currentItem = flatDeepLessons[currentDeepIdx];
+
+            webDeepData.forEach((mod, mIdx) => {
+                if (activeTrackFilter !== 'ALL' && mod.track !== activeTrackFilter) return;
+
+                const isCurrentMod = currentItem && currentItem.mIdx === mIdx;
+                const group = document.createElement('div');
+                group.className = 'acc-group' + (isCurrentMod ? ' open' : '');
+
+                const header = document.createElement('button');
+                header.className = 'acc-header';
+                header.innerHTML = `<span>${escapeHtml(mod.moduleTitle)}</span><span class="acc-chevron">▶</span>`;
+                header.onclick = () => group.classList.toggle('open');
+
+                const body = document.createElement('div');
+                body.className = 'acc-body';
+
+                mod.lessons.forEach((lesson, lIdx) => {
+                    const entry = flatDeepLessons.find(x => x.mIdx === mIdx && x.lIdx === lIdx);
+                    if (!entry) return;
+                    const isDone = completedDeepLessons.has(entry.flatIdx);
+                    const btn = document.createElement('button');
+                    btn.className = 'nav-btn deep-lesson-btn' + (entry.flatIdx === currentDeepIdx ? ' active' : '') + (isDone ? ' done' : '');
+                    btn.innerHTML = `${isDone ? '✅' : '📘'} ${entry.flatIdx + 1}. ${escapeHtml(lesson.title)}`;
+                    btn.onclick = () => loadDeepLesson(entry.flatIdx);
+                    body.appendChild(btn);
+                });
+
+                group.appendChild(header);
+                group.appendChild(body);
+                navContainer.appendChild(group);
+            });
+        }
+
+        // ==========================================
+        // 6. ENTRY SCREEN & DASHBOARD
+        // ==========================================
+        function loadEntryScreen() {
+            currentView = 'entry';
             document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-            document.getElementById('home-btn').classList.add('active');
+
+            contentDisplay.innerHTML = `
+            <div class="content-wrapper">
+                <div class="hero" style="margin-top:3vh;">
+                    <h1 style="color:var(--primary);">Web Design Masterclass</h1>
+                    <p>PGDCA Exclusive: Quick Notes + 72 Interactive HTML5, CSS3 &amp; JavaScript Lessons.</p>
+                    <div style="background:#1e1e1e; padding:24px; border-radius:12px; max-width:540px; margin:0 auto 28px auto; color:#d4d4d4; font-family:Consolas,monospace; text-align:left; font-size:0.95rem; line-height:1.6;">
+                        <span style="color:#569cd6;">function</span> <span style="color:#dcdcaa;">startLearning</span>() {<br>
+                        &nbsp;&nbsp;<span style="color:#c586c0;">if</span> (student === <span style="color:#ce9178;">"Ready"</span>) {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;console.<span style="color:#dcdcaa;">log</span>(<span style="color:#ce9178;">"Welcome to Excellent Institute!"</span>);<br>
+                        &nbsp;&nbsp;}<br>
+                        }
+                    </div>
+                    <div class="hero-actions">
+                        <button class="np-btn primary" onclick="loadDashboard()" style="padding:13px 32px; font-size:1.05rem;">Start Coding 🚀</button>
+                        <button class="np-btn" onclick="openDeepTrack('HTML')" style="padding:13px 26px; font-size:1rem;">Open Deep Mode 📘</button>
+                    </div>
+                </div>
+            </div>`;
+            contentDisplay.scrollTop = 0;
+            updateChromeUI();
+        }
+
+        function loadDashboard() {
+            currentMode = 'notes';
+            currentView = 'dashboard';
+            renderNotesSidebar();
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById('home-btn')?.classList.add('active');
 
             let html = `
-            <div class="content-wrapper allow-select">
+            <div class="content-wrapper">
                 <div class="hero">
                     <h1>Interactive Web Design (PGDCA)</h1>
-                    <p>Learn to code with live, interactive HTML, CSS, and JS playgrounds.</p>
+                    <p>Learn with live HTML, CSS &amp; JS sandboxes, quick revision notes, and interactive quizzes.</p>
+                    <div class="hero-actions">
+                        <button class="np-btn primary" onclick="openDeepTrack('HTML')">HTML Tutorial</button>
+                        <button class="np-btn primary" onclick="openDeepTrack('CSS')" style="background:#0284c7; border-color:#0284c7;">CSS Tutorial</button>
+                        <button class="np-btn primary" onclick="openDeepTrack('JS')" style="background:#ca8a04; border-color:#ca8a04;">JavaScript Tutorial</button>
+                    </div>
                 </div>
                 <div class="dashboard-grid">`;
-            
-            if (typeof webBookData !== 'undefined') {
-                webBookData.forEach((chapter, index) => {
-                    let isLocked = !isPgdcaUnlocked;
-                    let icon = isLocked ? '🔒' : (chapter.isDeepMode ? '🚀' : '💻');
-                    let lockedText = isLocked ? '<span style="color:#ef4444; font-size:0.9rem;"> (Locked)</span>' : '';
-                    let subtitle = chapter.isDeepMode
-                        ? `${flatDeepLessons.length || 72} Live HTML, CSS & JS Lessons`
-                        : `${chapter.topics.length} Interactive Topics`;
-                    
-                    html += `
-                        <div class="module-card" onclick="document.querySelectorAll('.note-nav-btn')[${index}].click()">
-                            <div class="card-icon">${icon}</div>
-                            <h3>${chapter.title}${lockedText}</h3>
-                            <span>${subtitle}</span>
-                        </div>`;
-                });
-            }
+
+            webBookData.forEach((chapter, index) => {
+                const isLocked = !isPgdcaUnlocked;
+                const icon = isLocked ? '🔒' : (chapter.isDeepMode ? '🚀' : '💻');
+                const lockedText = isLocked ? ' <span style="color:#ef4444; font-size:0.85rem;">(Locked)</span>' : '';
+                const subtitle = chapter.isDeepMode
+                    ? `${flatDeepLessons.length || 72} Live HTML, CSS & JS Lessons`
+                    : `${chapter.topics.length} Interactive Topics`;
+
+                html += `
+                    <div class="module-card ${chapter.isDeepMode ? 'deep-highlight' : ''}" onclick="loadContent(${index})">
+                        <div class="card-icon">${icon}</div>
+                        <h3>${escapeHtml(chapter.title)}${lockedText}</h3>
+                        <span>${subtitle}</span>
+                    </div>`;
+            });
 
             html += `</div></div>`;
             contentDisplay.innerHTML = html;
             contentDisplay.scrollTop = 0;
+            closeMobileDrawer();
+            updateChromeUI();
         }
 
-        // Helper Function to escape HTML tags so they display as code
-        function escapeHtml(unsafe) {
-            return unsafe
-                 .replace(/&/g, "&amp;")
-                 .replace(/</g, "&lt;")
-                 .replace(/>/g, "&gt;")
-                 .replace(/"/g, "&quot;")
-                 .replace(/'/g, "&#039;");
+        function openQuickNotes() {
+            currentMode = 'notes';
+            renderNotesSidebar();
+            loadContent(currentChapterIdx < getNotesChaptersCount() ? currentChapterIdx : 0);
         }
 
-        // 5. Load Specific Chapter Content
-        function loadContent(index, clickedBtn) {
-            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-            if(clickedBtn) clickedBtn.classList.add('active');
+        // ==========================================
+        // 7. LOCK SCREEN & PASSWORD CHECK
+        // ==========================================
+        function showLockScreen(actionCallback) {
+            pendingUnlockAction = actionCallback;
+            contentDisplay.innerHTML = `
+            <div class="content-wrapper">
+                <div class="hero" style="max-width:520px; margin:4vh auto;">
+                    <div style="font-size:3.8rem; margin-bottom:8px;">🔒</div>
+                    <h2 style="color:var(--primary); margin:0 0 8px 0;">Course Modules Locked</h2>
+                    <p>This interactive coding masterclass is restricted to PGDCA students. Enter the PGDCA password to unlock.</p>
+                    <input type="password" id="pgdcaPass" placeholder="Enter Password" onkeydown="if(event.key==='Enter') checkPgdcaPassword()" style="padding:12px; font-size:1.1rem; border:2px solid var(--primary); border-radius:8px; width:100%; max-width:240px; text-align:center; outline:none; background:var(--background); color:var(--text-main); margin-bottom:16px;">
+                    <br>
+                    <button class="np-btn primary" onclick="checkPgdcaPassword()" style="padding:11px 36px;">Unlock 🔓</button>
+                    <p id="wrong-pass-msg" style="color:#ef4444; font-weight:700; margin-top:14px; display:none;">❌ Access Denied! Incorrect Password.</p>
+                </div>
+            </div>`;
+            contentDisplay.scrollTop = 0;
+            closeMobileDrawer();
+            updateChromeUI();
+        }
 
-            // --- STRICT PGDCA LOCK ---
+        function checkPgdcaPassword(fallbackIndex) {
+            const input = (document.getElementById('pgdcaPass')?.value || '').trim().toUpperCase();
+            if (input === "PGDCA") {
+                isPgdcaUnlocked = true;
+                renderNotesSidebar();
+                if (typeof pendingUnlockAction === 'function') {
+                    const fn = pendingUnlockAction;
+                    pendingUnlockAction = null;
+                    fn();
+                } else {
+                    loadContent(typeof fallbackIndex === 'number' ? fallbackIndex : 0);
+                }
+            } else {
+                const msg = document.getElementById('wrong-pass-msg');
+                if (msg) msg.style.display = 'block';
+            }
+        }
+
+        // ==========================================
+        // 8. QUICK NOTES CHAPTER RENDERER
+        // ==========================================
+        function loadContent(index, clickedBtn, scrollTopicIdx) {
+            if (isMobileApp()) isPgdcaUnlocked = true;
+
             if (!isPgdcaUnlocked) {
-                let lockHtml = `
-                <div class="content-wrapper allow-select" style="text-align: center; padding: 80px 20px; background: var(--surface); border-radius: 16px; border: 1px solid var(--border); box-shadow: var(--shadow-md);">
-                    <div style="font-size: 5rem; margin-bottom: 10px;">🔒</div>
-                    <h2 style="color: var(--primary); font-size: 2rem;">Course Modules Locked</h2>
-                    <p style="color: var(--text-muted); font-size: 1.1rem; margin-bottom: 25px;">This interactive coding masterclass is restricted to PGDCA students. Please enter the PGDCA password.</p>
-                    
-                    <input type="password" id="pgdcaPass" placeholder="Password" style="padding: 12px; font-size: 1.2rem; border: 2px solid var(--primary); border-radius: 8px; width: 100%; max-width: 250px; text-align: center; outline: none;">
-                    <br><br>
-                    
-                    <button onclick="checkPgdcaPassword(${index})" style="background-color: var(--primary); color: white; border: none; padding: 12px 40px; font-size: 1.1rem; border-radius: 8px; cursor: pointer; font-weight: bold; box-shadow: var(--shadow-md);">
-                        Unlock 🔓
-                    </button>
-                    
-                    <p id="wrong-pass-msg" style="color: #ef4444; font-weight: bold; margin-top: 15px; display: none;">❌ Access Denied! Incorrect Password.</p>
-                </div>`;
-                
-                contentDisplay.innerHTML = lockHtml;
-                contentDisplay.scrollTop = 0;
-                if(window.innerWidth <= 768) sidebar.classList.add('collapsed');
-                return; 
+                showLockScreen(() => loadContent(index, null, scrollTopicIdx));
+                return;
             }
 
             const chapter = webBookData[index];
 
-            // Module 7 (index 6) or any deep-module index (>= 6) opens Deep Mode directly
+            // Module 7 (index 6) or deep-module index opens Deep Mode directly
             if ((chapter && chapter.isDeepMode) || (!chapter && index >= 6 && typeof webDeepData !== 'undefined')) {
-                if (currentMode !== 'deep') toggleStudyMode();
+                currentMode = 'deep';
                 if (index > 6 && flatDeepLessons.length) {
                     const targetLesson = flatDeepLessons.findIndex(l => l.mIdx === (index - 7));
-                    if (targetLesson !== -1) loadDeepLesson(targetLesson);
+                    if (targetLesson !== -1) currentDeepIdx = targetLesson;
                 }
+                renderDeepSidebar();
+                loadDeepLesson(currentDeepIdx);
                 return;
             }
             if (!chapter) return;
-            
+
+            if (currentMode !== 'notes') {
+                currentMode = 'notes';
+                renderNotesSidebar();
+            }
+
+            currentView = 'chapter';
+            currentChapterIdx = index;
+
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            const activeBtn = clickedBtn || document.querySelector(`.note-nav-btn[data-index="${index}"]`);
+            if (activeBtn) activeBtn.classList.add('active');
+
+            const notesCount = getNotesChaptersCount();
+            const navRow = (extraClass) => `
+                <div class="nextprev-row ${extraClass || ''}">
+                    <button class="np-btn" onclick="loadContent(${index - 1})" ${index <= 0 ? 'disabled' : ''}>❮ Previous Module</button>
+                    <button class="np-btn primary" onclick="${index < notesCount - 1 ? `loadContent(${index + 1})` : `openDeepTrack('HTML')`}">
+                        ${index < notesCount - 1 ? 'Next Module ❯' : 'Start Deep Mode 🚀'}
+                    </button>
+                </div>`;
+
             let htmlContent = `
             <div class="content-wrapper">
-                <div class="note-section allow-select">
-                    <div class="chapter-header">
-                        <h1>${chapter.title}</h1>
-                    </div>`;
-            
+                ${navRow('')}
+                <div class="chapter-header">
+                    <h1>${escapeHtml(chapter.title)}</h1>
+                </div>`;
+
             chapter.topics.forEach((topic, tIndex) => {
-                let uniqueId = `ch${index}-t${tIndex}`;
+                const uniqueId = `ch${index}-t${tIndex}`;
 
                 htmlContent += `
-                <div class="topic-card">
-                    <h3>${topic.heading}</h3>
+                <div class="topic-card" id="topic-card-${tIndex}">
+                    <h3>${escapeHtml(topic.heading)}</h3>
                     <div class="topic-text">${topic.text}</div>`;
-                
-                // --- INJECT INTERACTIVE CODE PLAYGROUND WITH COPY BUTTONS ---
-                if(topic.interactiveCode) {
-                    
-                    const iframeContent = `
-                        <html>
-                        <head>
-                            <style>
-                                body { font-family: sans-serif; padding: 10px; margin: 0; }
-                                ${topic.interactiveCode.css}
-                            </style>
-                        </head>
-                        <body>
-                            ${topic.interactiveCode.html}
-                            <script>
-                                ${topic.interactiveCode.js}
-                            <\/script>
-                        </body>
-                        </html>
-                    `;
+
+                if (topic.interactiveCode) {
+                    const iframeContent = `<!DOCTYPE html>
+<html>
+<head>
+<style>
+  body { font-family: 'Inter', sans-serif; padding: 12px; margin: 0; color: #0f172a; }
+  ${topic.interactiveCode.css || ''}
+</style>
+</head>
+<body>
+${topic.interactiveCode.html || ''}
+<script>
+${(topic.interactiveCode.js || '').replace(/<\/script>/gi, '<\\/script>')}
+<\/script>
+</body>
+</html>`;
                     const safeIframeSrc = iframeContent.replace(/"/g, '&quot;');
 
                     htmlContent += `
                     <div class="code-playground" id="playground-${uniqueId}">
-                        <div class="playground-tabs">
-                            <button class="playground-tab active" onclick="switchTab('${uniqueId}', 'html')">HTML</button>
-                            <button class="playground-tab" onclick="switchTab('${uniqueId}', 'css')">CSS</button>
-                            <button class="playground-tab" onclick="switchTab('${uniqueId}', 'js')">JS</button>
-                            <button class="playground-tab preview-tab" onclick="switchTab('${uniqueId}', 'preview')">▶ Live Preview</button>
+                        <div class="playground-header">
+                            <div class="playground-tabs">
+                                <button class="playground-tab active" onclick="switchTab('${uniqueId}', 'html')">HTML</button>
+                                <button class="playground-tab" onclick="switchTab('${uniqueId}', 'css')">CSS</button>
+                                <button class="playground-tab" onclick="switchTab('${uniqueId}', 'js')">JS</button>
+                                <button class="playground-tab preview-tab" onclick="switchTab('${uniqueId}', 'preview')">▶ Preview</button>
+                            </div>
                         </div>
                         <div class="playground-panels">
                             <div class="code-panel active" id="html-panel-${uniqueId}">
                                 <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
                                 <pre><code style="color:#569cd6;">${escapeHtml(topic.interactiveCode.html) || "// No HTML provided"}</code></pre>
                             </div>
-                            
                             <div class="code-panel" id="css-panel-${uniqueId}">
                                 <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
                                 <pre><code style="color:#d7ba7d;">${escapeHtml(topic.interactiveCode.css) || "/* No CSS provided */"}</code></pre>
                             </div>
-                            
                             <div class="code-panel" id="js-panel-${uniqueId}">
                                 <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
                                 <pre><code style="color:#c586c0;">${escapeHtml(topic.interactiveCode.js) || "// No JavaScript provided"}</code></pre>
                             </div>
-                            
                             <iframe class="preview-iframe" id="preview-panel-${uniqueId}" srcdoc="${safeIframeSrc}"></iframe>
                         </div>
                     </div>`;
                 }
 
-                if(topic.shortcut) {
+                if (topic.shortcut) {
                     htmlContent += `
                     <div class="shortcut-box">
                         <strong>💡 Pro-Tip:</strong> <span>${topic.shortcut}</span>
@@ -751,77 +1797,50 @@
 
                 htmlContent += `</div>`;
             });
-            
-            htmlContent += `</div></div>`;
-            
+
+            htmlContent += `${navRow('bottom')}</div>`;
             contentDisplay.innerHTML = htmlContent;
-            contentDisplay.scrollTop = 0;
-            
-            if(window.innerWidth <= 768) {
-                sidebar.classList.add('collapsed');
+
+            if (typeof scrollTopicIdx === 'number') {
+                const targetCard = document.getElementById(`topic-card-${scrollTopicIdx}`);
+                if (targetCard) targetCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            } else {
+                contentDisplay.scrollTop = 0;
             }
+
+            closeMobileDrawer();
+            updateChromeUI();
         }
 
-        // --- THE NEW COPY CODE LOGIC ---
         window.copyCode = function(btnElement) {
             const codeText = btnElement.nextElementSibling.innerText;
             navigator.clipboard.writeText(codeText).then(() => {
-                const originalText = btnElement.innerHTML;
+                const orig = btnElement.innerHTML;
                 btnElement.innerHTML = "✅ Copied!";
                 btnElement.style.background = "#10b981";
-                btnElement.style.borderColor = "#10b981";
-                btnElement.style.color = "#ffffff";
-                
-                setTimeout(() => { 
-                    btnElement.innerHTML = originalText; 
-                    btnElement.style.background = "rgba(255,255,255,0.1)";
-                    btnElement.style.borderColor = "rgba(255,255,255,0.2)";
-                    btnElement.style.color = "#d4d4d4";
-                }, 2000);
+                setTimeout(() => {
+                    btnElement.innerHTML = orig;
+                    btnElement.style.background = "rgba(255,255,255,0.12)";
+                }, 1800);
             });
         };
 
-        // --- CODE PLAYGROUND SWITCHING LOGIC ---
         window.switchTab = function(uniqueId, targetTab) {
             const playground = document.getElementById(`playground-${uniqueId}`);
-            
             const tabs = playground.querySelectorAll('.playground-tab');
             const panels = playground.querySelectorAll('.code-panel, .preview-iframe');
-            
+
             tabs.forEach(t => t.classList.remove('active'));
             panels.forEach(p => p.classList.remove('active'));
-            
-            if(targetTab === 'html') tabs[0].classList.add('active');
-            if(targetTab === 'css') tabs[1].classList.add('active');
-            if(targetTab === 'js') tabs[2].classList.add('active');
-            if(targetTab === 'preview') tabs[3].classList.add('active');
 
-            document.getElementById(`${targetTab}-panel-${uniqueId}`).classList.add('active');
+            const map = { html: 0, css: 1, js: 2, preview: 3 };
+            if (tabs[map[targetTab]]) tabs[map[targetTab]].classList.add('active');
+            document.getElementById(`${targetTab}-panel-${uniqueId}`)?.classList.add('active');
         };
 
-        // 6. Verify PGDCA Password
-        function checkPgdcaPassword(index) {
-            const input = document.getElementById('pgdcaPass').value.trim().toUpperCase(); 
-            
-            if (input === "PGDCA") {
-                isPgdcaUnlocked = true;
-                renderNotesSidebar();
-                const btn = document.querySelectorAll('.note-nav-btn')[index];
-                loadContent(index, btn); 
-            } else {
-                document.getElementById('wrong-pass-msg').style.display = 'block';
-            }
-        }
-
         // ==========================================
-        // 7. DEEP MODE ENGINE (HTML5, CSS3 & JS)
+        // 9. DEEP MODE ENGINE (72 Live HTML/CSS/JS Lessons)
         // ==========================================
-        let currentMode = 'notes';
-        let activeTrackFilter = 'ALL';
-        let flatDeepLessons = [];
-        let currentDeepIdx = 0;
-        let completedDeepLessons = new Set(JSON.parse(localStorage.getItem('web_deep_completed') || '[]'));
-
         function buildDeepIndex() {
             flatDeepLessons = [];
             if (typeof webDeepData === 'undefined') return;
@@ -845,110 +1864,71 @@
 
         function toggleStudyMode() {
             if (currentMode === 'notes') {
-                currentMode = 'deep';
-                renderDeepSidebar();
-                loadDeepLesson(currentDeepIdx);
+                openDeepTrack(activeTrackFilter);
             } else {
-                currentMode = 'notes';
-                renderNotesSidebar();
-                loadDashboard();
+                openQuickNotes();
             }
         }
 
-        function setTrackFilter(track) {
-            activeTrackFilter = track;
-            renderDeepSidebar();
-            const firstMatch = flatDeepLessons.find(item => track === 'ALL' || item.track === track);
-            if (firstMatch) loadDeepLesson(firstMatch.flatIdx);
+        function openDeepTrack(track) {
+            if (isMobileApp()) isPgdcaUnlocked = true;
+            if (!isPgdcaUnlocked) {
+                showLockScreen(() => openDeepTrack(track));
+                return;
+            }
+            currentMode = 'deep';
+            activeTrackFilter = track || 'ALL';
+            const firstMatch = flatDeepLessons.find(item => activeTrackFilter === 'ALL' || item.track === activeTrackFilter);
+            const targetIdx = firstMatch ? firstMatch.flatIdx : 0;
+            loadDeepLesson(targetIdx);
         }
 
-        function renderDeepSidebar() {
-            navContainer.innerHTML = '';
-
-            const backBtn = document.createElement('button');
-            backBtn.className = 'nav-btn';
-            backBtn.style.cssText = 'background: #f1f5f9; color: var(--text-main); font-weight: 700; margin-bottom: 8px;';
-            backBtn.innerHTML = '⬅️ Back to Quick Notes';
-            backBtn.onclick = () => toggleStudyMode();
-            navContainer.appendChild(backBtn);
-
-            if (typeof webDeepData === 'undefined' || webDeepData.length === 0) return;
-
-            webDeepData.forEach((mod, mIdx) => {
-                if (activeTrackFilter !== 'ALL' && mod.track !== activeTrackFilter) return;
-
-                const modLabel = document.createElement('div');
-                modLabel.className = 'deep-mod-label';
-                modLabel.textContent = mod.moduleTitle;
-                navContainer.appendChild(modLabel);
-
-                mod.lessons.forEach((lesson, lIdx) => {
-                    const entry = flatDeepLessons.find(x => x.mIdx === mIdx && x.lIdx === lIdx);
-                    if (!entry) return;
-                    const isDone = completedDeepLessons.has(entry.flatIdx);
-                    const btn = document.createElement('button');
-                    btn.className = 'nav-btn deep-lesson-btn' + (entry.flatIdx === currentDeepIdx ? ' active' : '') + (isDone ? ' done' : '');
-                    btn.innerHTML = `${isDone ? '✅' : '📘'} ${lesson.title}`;
-                    btn.onclick = () => loadDeepLesson(entry.flatIdx);
-                    navContainer.appendChild(btn);
-                });
-            });
-        }
-
-        function buildDropdownOptions() {
-            if (typeof webDeepData === 'undefined') return '';
-            let opts = '';
-            webDeepData.forEach((mod, mIdx) => {
-                if (activeTrackFilter !== 'ALL' && mod.track !== activeTrackFilter) return;
-                opts += `<optgroup label="${escapeHtml(mod.moduleTitle)}">`;
-                mod.lessons.forEach((lesson, lIdx) => {
-                    const entry = flatDeepLessons.find(x => x.mIdx === mIdx && x.lIdx === lIdx);
-                    if (!entry) return;
-                    const doneMark = completedDeepLessons.has(entry.flatIdx) ? '✅ ' : '';
-                    const sel = entry.flatIdx === currentDeepIdx ? 'selected' : '';
-                    opts += `<option value="${entry.flatIdx}" ${sel}>${doneMark}${entry.flatIdx + 1}. ${escapeHtml(lesson.title)}</option>`;
-                });
-                opts += `</optgroup>`;
-            });
-            return opts;
+        function openDeepLessonDirect(flatIdx) {
+            if (isMobileApp()) isPgdcaUnlocked = true;
+            if (!isPgdcaUnlocked) {
+                showLockScreen(() => openDeepLessonDirect(flatIdx));
+                return;
+            }
+            currentMode = 'deep';
+            const item = flatDeepLessons[flatIdx];
+            if (item && activeTrackFilter !== 'ALL' && activeTrackFilter !== item.track) {
+                activeTrackFilter = 'ALL';
+            }
+            loadDeepLesson(flatIdx);
         }
 
         function loadDeepLesson(flatIdx) {
             if (typeof webDeepData === 'undefined' || flatDeepLessons.length === 0) {
                 contentDisplay.innerHTML = `
-                <div class="content-wrapper allow-select">
-                    <div class="topic-card" style="text-align:center; padding:50px;">
+                <div class="content-wrapper">
+                    <div class="topic-card" style="text-align:center; padding:40px;">
                         <h3>Awaiting web-deep-data.js</h3>
-                        <p class="topic-text">Create <code>web-deep-data.js</code> in the same folder to load the 72 interactive HTML, CSS &amp; JavaScript lessons.</p>
+                        <p class="topic-text">Ensure <code>web-deep-data.js</code> is in the same folder to load all 72 lessons.</p>
                     </div>
                 </div>`;
                 return;
             }
 
+            currentView = 'deep';
             currentDeepIdx = Math.max(0, Math.min(flatIdx, flatDeepLessons.length - 1));
             const item = flatDeepLessons[currentDeepIdx];
             const lesson = item.lesson;
             const track = item.track;
             const isDone = completedDeepLessons.has(currentDeepIdx);
-            const defaultTab = lesson.defaultTab || (track === 'CSS' ? 'css' : track === 'JS' ? 'js' : 'html');
+            currentDeepTab = lesson.defaultTab || (track === 'CSS' ? 'css' : track === 'JS' ? 'js' : 'html');
 
-            // Update sidebar active highlight
             renderDeepSidebar();
 
+            const navBar = (extraClass) => `
+                <div class="nextprev-row ${extraClass || ''}">
+                    <button class="np-btn" onclick="loadDeepLesson(${currentDeepIdx - 1})" ${currentDeepIdx === 0 ? 'disabled' : ''}>❮ Previous</button>
+                    <button class="np-btn" onclick="toggleLessonComplete(${currentDeepIdx})">${isDone ? '✅ Completed' : '☑️ Mark Complete'}</button>
+                    <button class="np-btn primary" onclick="loadDeepLesson(${currentDeepIdx + 1})" ${currentDeepIdx === flatDeepLessons.length - 1 ? 'disabled' : ''}>Next ❯</button>
+                </div>`;
+
             let html = `
-            <div class="content-wrapper allow-select">
-                <div class="deep-controls-bar">
-                    <div class="deep-track-pills">
-                        <button class="track-pill ${activeTrackFilter === 'ALL' ? 'active' : ''}" onclick="setTrackFilter('ALL')">All (${flatDeepLessons.length})</button>
-                        <button class="track-pill html ${activeTrackFilter === 'HTML' ? 'active' : ''}" onclick="setTrackFilter('HTML')">HTML</button>
-                        <button class="track-pill css ${activeTrackFilter === 'CSS' ? 'active' : ''}" onclick="setTrackFilter('CSS')">CSS</button>
-                        <button class="track-pill js ${activeTrackFilter === 'JS' ? 'active' : ''}" onclick="setTrackFilter('JS')">JS</button>
-                    </div>
-                    <select class="deep-select" onchange="loadDeepLesson(parseInt(this.value, 10))">
-                        ${buildDropdownOptions()}
-                    </select>
-                    <div class="deep-progress-badge">✅ ${completedDeepLessons.size} / ${flatDeepLessons.length}</div>
-                </div>
+            <div class="content-wrapper">
+                ${navBar('')}
 
                 <div class="chapter-header">
                     <span class="deep-track-tag ${track}">${track} • ${escapeHtml(item.moduleTitle)}</span>
@@ -961,25 +1941,28 @@
 
             if (lesson.playground) {
                 html += `
-                    <div class="code-playground" id="deep-playground">
-                        <div class="playground-tabs">
-                            <button class="playground-tab ${defaultTab === 'html' ? 'active' : ''}" id="dtab-html" onclick="switchDeepTab('html')">HTML</button>
-                            <button class="playground-tab ${defaultTab === 'css' ? 'active' : ''}" id="dtab-css" onclick="switchDeepTab('css')">CSS</button>
-                            <button class="playground-tab ${defaultTab === 'js' ? 'active' : ''}" id="dtab-js" onclick="switchDeepTab('js')">JS</button>
-                            <div class="deep-pg-actions">
-                                <button class="deep-pg-btn" onclick="copyDeepCode(this)">📋 Copy</button>
-                                <button class="deep-pg-btn" onclick="resetDeepPlayground()">↺ Reset</button>
-                                <button class="deep-pg-btn run-btn" id="dtab-preview" onclick="runDeepPlayground()">▶ Run / Preview</button>
+                    <div class="code-playground ${isSplitView && !isMobileViewport() ? 'split-view' : ''}" id="deep-playground">
+                        <div class="playground-header">
+                            <div class="playground-tabs">
+                                <button class="playground-tab ${currentDeepTab === 'html' ? 'active' : ''}" id="dtab-html" onclick="switchDeepTab('html')">HTML</button>
+                                <button class="playground-tab ${currentDeepTab === 'css' ? 'active' : ''}" id="dtab-css" onclick="switchDeepTab('css')">CSS</button>
+                                <button class="playground-tab ${currentDeepTab === 'js' ? 'active' : ''}" id="dtab-js" onclick="switchDeepTab('js')">JS</button>
+                            </div>
+                            <div class="pg-actions">
+                                <button class="pg-btn split-view-btn ${isSplitView ? 'split-active' : ''}" id="dsplit-btn" onclick="toggleSplitView()" title="Side-by-Side View">◫ Split</button>
+                                <button class="pg-btn" onclick="copyDeepCode(this)">📋 Copy</button>
+                                <button class="pg-btn" onclick="resetDeepPlayground()">↺ Reset</button>
+                                <button class="pg-btn run-btn" id="dtab-preview" onclick="runDeepPlayground()">▶ Run</button>
                             </div>
                         </div>
                         <div class="playground-panels">
-                            <div class="code-panel ${defaultTab === 'html' ? 'active' : ''}" id="dpanel-html" style="padding:0;">
+                            <div class="code-panel ${currentDeepTab === 'html' ? 'active' : ''}" id="dpanel-html" style="padding:0;">
                                 <textarea class="deep-code-editor" id="deditor-html" spellcheck="false">${escapeHtml(lesson.playground.html || '')}</textarea>
                             </div>
-                            <div class="code-panel ${defaultTab === 'css' ? 'active' : ''}" id="dpanel-css" style="padding:0;">
+                            <div class="code-panel ${currentDeepTab === 'css' ? 'active' : ''}" id="dpanel-css" style="padding:0;">
                                 <textarea class="deep-code-editor" id="deditor-css" spellcheck="false">${escapeHtml(lesson.playground.css || '')}</textarea>
                             </div>
-                            <div class="code-panel ${defaultTab === 'js' ? 'active' : ''}" id="dpanel-js" style="padding:0;">
+                            <div class="code-panel ${currentDeepTab === 'js' ? 'active' : ''}" id="dpanel-js" style="padding:0;">
                                 <textarea class="deep-code-editor" id="deditor-js" spellcheck="false">${escapeHtml(lesson.playground.js || '')}</textarea>
                             </div>
                             <iframe class="preview-iframe" id="dpanel-preview"></iframe>
@@ -997,7 +1980,7 @@
             if (lesson.quiz) {
                 html += `
                     <div class="deep-quiz-box">
-                        <h4>🧠 Quick Check</h4>
+                        <h4>🧠 Quick Exercise</h4>
                         <div class="deep-quiz-q">${lesson.quiz.question}</div>
                         <div id="deep-quiz-options">
                             ${lesson.quiz.options.map((opt, idx) => `<button class="deep-quiz-opt" onclick="checkDeepQuiz(${idx})">${String.fromCharCode(65 + idx)}. ${escapeHtml(opt)}</button>`).join('')}
@@ -1007,45 +1990,57 @@
             }
 
             html += `
-                    <div class="deep-nav-footer">
-                        <button class="deep-nav-btn" onclick="loadDeepLesson(${currentDeepIdx - 1})" ${currentDeepIdx === 0 ? 'disabled' : ''}>← Previous Lesson</button>
-                        <button class="deep-nav-btn" onclick="toggleLessonComplete(${currentDeepIdx})">${isDone ? '✅ Completed' : '☑️ Mark Complete'}</button>
-                        <button class="deep-nav-btn primary" onclick="loadDeepLesson(${currentDeepIdx + 1})" ${currentDeepIdx === flatDeepLessons.length - 1 ? 'disabled' : ''}>Next Lesson →</button>
-                    </div>
                 </div>
+                ${navBar('bottom')}
             </div>`;
 
             contentDisplay.innerHTML = html;
             contentDisplay.scrollTop = 0;
 
-            if (window.innerWidth <= 768) {
-                sidebar.classList.add('collapsed');
+            if (isSplitView && !isMobileViewport() && lesson.playground) {
+                runDeepPlayground(true);
             }
+
+            closeMobileDrawer();
+            updateChromeUI();
         }
 
-        let currentDeepTab = 'html';
+        window.toggleSplitView = function() {
+            isSplitView = !isSplitView;
+            const pg = document.getElementById('deep-playground');
+            const btn = document.getElementById('dsplit-btn');
+            if (!pg) return;
+            pg.classList.toggle('split-view', isSplitView);
+            btn?.classList.toggle('split-active', isSplitView);
+            if (isSplitView) {
+                switchDeepTab(currentDeepTab);
+                runDeepPlayground(true);
+            }
+        };
 
         window.switchDeepTab = function(tab) {
             currentDeepTab = tab;
             ['html', 'css', 'js'].forEach(t => {
-                const tb = document.getElementById(`dtab-${t}`);
-                const pn = document.getElementById(`dpanel-${t}`);
-                if (tb) tb.classList.toggle('active', t === tab);
-                if (pn) pn.classList.toggle('active', t === tab);
+                document.getElementById(`dtab-${t}`)?.classList.toggle('active', t === tab);
+                document.getElementById(`dpanel-${t}`)?.classList.toggle('active', t === tab);
             });
-            const prevFrame = document.getElementById('dpanel-preview');
-            if (prevFrame) prevFrame.classList.remove('active');
+            if (!isSplitView || isMobileViewport()) {
+                document.getElementById('dpanel-preview')?.classList.remove('active');
+            }
         };
 
-        window.runDeepPlayground = function() {
+        window.runDeepPlayground = function(keepCodeVisible) {
             const htmlCode = document.getElementById('deditor-html')?.value || '';
             const cssCode = document.getElementById('deditor-css')?.value || '';
             const jsCode = (document.getElementById('deditor-js')?.value || '').replace(/<\/script>/gi, '<\\/script>');
 
-            ['html', 'css', 'js'].forEach(t => {
-                document.getElementById(`dtab-${t}`)?.classList.remove('active');
-                document.getElementById(`dpanel-${t}`)?.classList.remove('active');
-            });
+            const staySplit = keepCodeVisible || (isSplitView && !isMobileViewport());
+            if (!staySplit) {
+                ['html', 'css', 'js'].forEach(t => {
+                    document.getElementById(`dtab-${t}`)?.classList.remove('active');
+                    document.getElementById(`dpanel-${t}`)?.classList.remove('active');
+                });
+            }
 
             const iframe = document.getElementById('dpanel-preview');
             if (!iframe) return;
@@ -1069,7 +2064,7 @@ ${htmlCode}
   function show(args, isErr) {
     if (!box) {
       box = document.createElement('div');
-      box.style.cssText = 'margin-top:14px;padding:10px 14px;background:#0f172a;color:#38bdf8;font-family:Consolas,monospace;font-size:13px;border-radius:8px;white-space:pre-wrap;line-height:1.5;';
+      box.style.cssText = 'margin-top:14px;padding:10px 12px;background:#0f172a;color:#38bdf8;font-family:Consolas,monospace;font-size:13px;border-radius:8px;white-space:pre-wrap;line-height:1.5;';
       box.innerHTML = '<div style="color:#94a3b8;font-size:11px;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.5px;">Console Output</div>';
       document.body.appendChild(box);
     }
@@ -1103,8 +2098,8 @@ ${jsCode}
             document.getElementById('deditor-css').value = lesson.playground.css || '';
             document.getElementById('deditor-js').value = lesson.playground.js || '';
             const prevFrame = document.getElementById('dpanel-preview');
-            if (prevFrame && prevFrame.classList.contains('active')) {
-                runDeepPlayground();
+            if (prevFrame && (prevFrame.classList.contains('active') || isSplitView)) {
+                runDeepPlayground(isSplitView && !isMobileViewport());
             }
         };
 
@@ -1116,7 +2111,7 @@ ${jsCode}
             navigator.clipboard.writeText(textToCopy).then(() => {
                 const orig = btn.innerHTML;
                 btn.innerHTML = '✅ Copied!';
-                setTimeout(() => { btn.innerHTML = orig; }, 1800);
+                setTimeout(() => { btn.innerHTML = orig; }, 1600);
             });
         };
 
@@ -1139,9 +2134,8 @@ ${jsCode}
             if (isCorrect) {
                 completedDeepLessons.add(currentDeepIdx);
                 saveDeepProgress();
-                const badge = document.querySelector('.deep-progress-badge');
-                if (badge) badge.textContent = `✅ ${completedDeepLessons.size} / ${flatDeepLessons.length}`;
                 renderDeepSidebar();
+                updateChromeUI();
             }
         };
 
@@ -1152,37 +2146,11 @@ ${jsCode}
             loadDeepLesson(flatIdx);
         };
 
-        // Drag-to-Scroll Logic
-        let isDown = false, startY, scrollTop;
-
-        contentDisplay.addEventListener('mousedown', (e) => {
-            if(e.target.closest('.module-card') || e.target.closest('.code-playground') || e.target.closest('.deep-controls-bar') || e.target.closest('.deep-quiz-box') || e.target.tagName === 'INPUT' || e.target.tagName === 'BUTTON' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;
-            isDown = true;
-            startY = e.pageY - contentDisplay.offsetTop;
-            scrollTop = contentDisplay.scrollTop;
-            let noteSec = contentDisplay.querySelector('.note-section');
-            if(noteSec) noteSec.classList.remove('allow-select');
-        });
-
-        contentDisplay.addEventListener('mouseleave', () => {
-            isDown = false;
-            let noteSec = contentDisplay.querySelector('.note-section');
-            if(noteSec) noteSec.classList.add('allow-select');
-        });
-
-        contentDisplay.addEventListener('mouseup', () => {
-            isDown = false;
-            let noteSec = contentDisplay.querySelector('.note-section');
-            if(noteSec) noteSec.classList.add('allow-select');
-        });
-
-        contentDisplay.addEventListener('mousemove', (e) => {
-            if (!isDown) return;
-            e.preventDefault();
-            const y = e.pageY - contentDisplay.offsetTop;
-            const walk = (y - startY) * 2; 
-            contentDisplay.scrollTop = scrollTop - walk;
-        });
+        // Expose key functions globally for Flutter WebView evaluateJavascript calls
+        window.loadContent = loadContent;
+        window.loadDashboard = loadDashboard;
+        window.openChapterByIdentifier = openChapterByIdentifier;
+        window.getCourseData = getCourseData;
 
         // Run application on load
         window.onload = initApp;
