@@ -413,5 +413,20 @@ function activateSystem() {
                 shortcut: "Congratulations! You have officially coded, styled, animated, and deployed a live website to the internet."
             }
         ]
+    },
+
+    // ==========================================
+    // MODULE 7: DEEP MODE (HTML, CSS & JS COURSE)
+    // ==========================================
+    {
+        id: "module7",
+        title: "Module 7: Deep Mode",
+        topics: [
+            {
+                heading: "Interactive Web Design Course (HTML5 • CSS3 • JavaScript)",
+                text: "Master HTML5, CSS3, and JavaScript step by step with live editable code sandboxes, instant previews, console output, and interactive quizzes.",
+                shortcut: "Open Deep Mode to practice 72 hands-on HTML, CSS, and JavaScript lessons."
+            }
+        ]
     }
 ];
