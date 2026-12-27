@@ -1070,6 +1070,31 @@
             .watermark-bg { width: 70vw; left: 50%; }
         }
 
+        /* Floating Dark/Light Toggle for Mobile App Single-Chapter Mode (?chapter=N) */
+        .floating-theme-btn {
+            display: none;
+            position: fixed;
+            top: 12px;
+            right: 12px;
+            z-index: 980;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text-main);
+            font-size: 1.05rem;
+            cursor: pointer;
+            box-shadow: var(--shadow-md);
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.15s ease, border-color 0.2s ease;
+        }
+        .floating-theme-btn:hover { border-color: var(--primary); transform: scale(1.06); }
+        body.mobile-chapter-mode .floating-theme-btn { display: inline-flex; }
+        body.mobile-chapter-mode .chapter-header { padding-right: 58px; }
+        @media print { .floating-theme-btn { display: none !important; } }
+
         /* Clean Single-Chapter Mode inside Flutter SecurePdfViewer (?chapter=N) */
         body.mobile-chapter-mode .header,
         body.mobile-chapter-mode .subtopnav,
@@ -1171,6 +1196,9 @@
     </style>
 </head>
 <body>
+
+    <!-- Floating Theme Toggle (Visible in Mobile App ?chapter=N Mode) -->
+    <button id="floating-theme-btn" class="floating-theme-btn" onclick="toggleDarkMode()" title="Toggle Dark / Light Mode" aria-label="Toggle Dark / Light Mode">🌙</button>
 
     <!-- Top Header -->
     <div class="header">
@@ -1294,16 +1322,33 @@
         // ==========================================
         // 1. THEME, SIDEBAR & DRAWER CONTROLS
         // ==========================================
+        function syncThemeButtons() {
+            const isDark = document.body.classList.contains('dark-mode');
+            const icon = isDark ? '☀️' : '🌙';
+            const hdrBtn = document.getElementById('theme-toggle-btn');
+            const fltBtn = document.getElementById('floating-theme-btn');
+            if (hdrBtn) hdrBtn.textContent = icon;
+            if (fltBtn) fltBtn.textContent = icon;
+        }
+
         function applySavedTheme() {
-            if (localStorage.getItem('excellent_web_theme') === 'dark') {
+            const saved = localStorage.getItem('excellent_theme') || localStorage.getItem('excellent_web_theme');
+            if (saved === 'dark') {
                 document.body.classList.add('dark-mode');
             }
+            syncThemeButtons();
         }
 
         function toggleDarkMode() {
             const isDark = document.body.classList.toggle('dark-mode');
-            localStorage.setItem('excellent_web_theme', isDark ? 'dark' : 'light');
+            const mode = isDark ? 'dark' : 'light';
+            try {
+                localStorage.setItem('excellent_theme', mode);
+                localStorage.setItem('excellent_web_theme', mode);
+            } catch (e) {}
+            syncThemeButtons();
         }
+        window.toggleDarkMode = toggleDarkMode;
 
         function toggleSidebar() {
             if (isMobileViewport()) {
@@ -1348,6 +1393,12 @@
                 document.body.dataset.chapterIndex = '';
                 document.body.dataset.chapterTitle = '';
                 document.title = 'Excellent Institute - Web Designing (PGDCA)';
+                try {
+                    if (window.location.protocol.startsWith('http')) {
+                        const suffix = isMobileApp() ? '#admin' : '';
+                        history.replaceState(null, '', window.location.pathname + suffix);
+                    }
+                } catch (e) {}
                 return;
             }
             document.body.dataset.view = info.mode;
@@ -1355,6 +1406,12 @@
             document.body.dataset.chapterIndex = String(info.index);
             document.body.dataset.chapterTitle = info.title || '';
             document.title = `${info.title} - Excellent Institute`;
+            try {
+                if (window.location.protocol.startsWith('http')) {
+                    const param = info.mode === 'deep' ? `?target=${encodeURIComponent(info.id)}` : `?chapter=${info.index}`;
+                    history.replaceState(null, '', `${window.location.pathname}${param}#${encodeURIComponent(info.id)}`);
+                }
+            } catch (e) {}
         }
 
         function updateChromeUI() {
@@ -1842,9 +1899,6 @@
 
             // Module 7 (index 6) or deep-module index opens Deep Mode directly
             if ((chapter && chapter.isDeepMode) || (!chapter && index >= 6 && typeof webDeepData !== 'undefined')) {
-                if (currentView === 'deep' && currentMode === 'deep' && index === 6) {
-                    return;
-                }
                 currentMode = 'deep';
                 if (index > 6 && flatDeepLessons.length) {
                     const targetLesson = flatDeepLessons.findIndex(l => l.mIdx === (index - 7));
@@ -1855,16 +1909,6 @@
                 return;
             }
             if (!chapter) return;
-
-            // Stop duplicate WebView calls from wiping the DOM and jumping scroll back to top
-            if (
-                currentView === 'chapter' &&
-                currentChapterIdx === index &&
-                typeof scrollTopicIdx !== 'number' &&
-                contentDisplay.querySelector('.chapter-header')
-            ) {
-                return;
-            }
 
             if (currentMode !== 'notes') {
                 currentMode = 'notes';
@@ -1945,7 +1989,7 @@ ${(topic.interactiveCode.js || '').replace(/<\/script>/gi, '<\\/script>')}
                                 <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
                                 <pre><code style="color:#c586c0;">${escapeHtml(topic.interactiveCode.js) || "// No JavaScript provided"}</code></pre>
                             </div>
-                            <iframe class="preview-iframe" id="preview-panel-${uniqueId}" data-srcdoc="${safeIframeSrc}"></iframe>
+                            <iframe class="preview-iframe" id="preview-panel-${uniqueId}" srcdoc="${safeIframeSrc}"></iframe>
                         </div>
                     </div>`;
                 }
@@ -1997,13 +2041,7 @@ ${(topic.interactiveCode.js || '').replace(/<\/script>/gi, '<\\/script>')}
 
             const map = { html: 0, css: 1, js: 2, preview: 3 };
             if (tabs[map[targetTab]]) tabs[map[targetTab]].classList.add('active');
-            const targetPanel = document.getElementById(`${targetTab}-panel-${uniqueId}`);
-            if (targetPanel) {
-                if (targetTab === 'preview' && !targetPanel.getAttribute('srcdoc') && targetPanel.dataset.srcdoc) {
-                    targetPanel.srcdoc = targetPanel.dataset.srcdoc;
-                }
-                targetPanel.classList.add('active');
-            }
+            document.getElementById(`${targetTab}-panel-${uniqueId}`)?.classList.add('active');
         };
 
         // ==========================================
@@ -2193,7 +2231,6 @@ ${(topic.interactiveCode.js || '').replace(/<\/script>/gi, '<\\/script>')}
             }
 
             html += `
-                </div>
                 </div>
                 ${navBar('bottom')}
             </div>`;
