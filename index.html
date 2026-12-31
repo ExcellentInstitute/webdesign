@@ -714,8 +714,30 @@
             color: #ffffff;
             border-top-color: #38bdf8;
         }
+        .playground-tab.full-tab { color: #facc15; }
+        .playground-tab.full-tab.active { border-top-color: #facc15; }
         .playground-tab.preview-tab { color: #34d399; }
         .playground-tab.preview-tab.active { border-top-color: #10b981; }
+        .pg-link-bar {
+            background: #111827;
+            border-bottom: 1px solid var(--code-border);
+            padding: 7px 14px;
+            font-size: 0.78rem;
+            color: #94a3b8;
+            line-height: 1.45;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+        }
+        .pg-link-bar code {
+            background: rgba(56, 189, 248, 0.14);
+            color: #7dd3fc;
+            padding: 1px 6px;
+            border-radius: 4px;
+            font-family: Consolas, 'Courier New', monospace;
+            font-size: 0.85em;
+        }
 
         .pg-actions {
             display: flex;
@@ -1951,22 +1973,12 @@
                     <div class="topic-text">${topic.text}</div>`;
 
                 if (topic.interactiveCode) {
-                    const iframeContent = `<!DOCTYPE html>
-<html>
-<head>
-<style>
-  body { font-family: 'Inter', sans-serif; padding: 12px; margin: 0; color: #0f172a; }
-  ${topic.interactiveCode.css || ''}
-</style>
-</head>
-<body>
-${topic.interactiveCode.html || ''}
-<script>
-${(topic.interactiveCode.js || '').replace(/<\/script>/gi, '<\\/script>')}
-<\/script>
-</body>
-</html>`;
+                    const htmlSrc = topic.interactiveCode.html || '';
+                    const cssSrc = topic.interactiveCode.css || '';
+                    const jsSrc = topic.interactiveCode.js || '';
+                    const iframeContent = buildPreviewSrcdoc(htmlSrc, cssSrc, jsSrc, false);
                     const safeIframeSrc = iframeContent.replace(/"/g, '&quot;');
+                    const fullLinkedHtml = buildLinkedFileCode(htmlSrc, cssSrc, jsSrc);
 
                     htmlContent += `
                     <div class="code-playground" id="playground-${uniqueId}">
@@ -1975,21 +1987,29 @@ ${(topic.interactiveCode.js || '').replace(/<\/script>/gi, '<\\/script>')}
                                 <button class="playground-tab active" onclick="switchTab('${uniqueId}', 'html')">HTML</button>
                                 <button class="playground-tab" onclick="switchTab('${uniqueId}', 'css')">CSS</button>
                                 <button class="playground-tab" onclick="switchTab('${uniqueId}', 'js')">JS</button>
+                                <button class="playground-tab full-tab" onclick="switchTab('${uniqueId}', 'full')">🔗 Full File</button>
                                 <button class="playground-tab preview-tab" onclick="switchTab('${uniqueId}', 'preview')">▶ Preview</button>
                             </div>
+                        </div>
+                        <div class="pg-link-bar">
+                            <span>🔗 <strong>On your PC:</strong> Save tabs in 1 folder as <code>index.html</code>, <code>style.css</code> &amp; <code>script.js</code> — open <strong>🔗 Full File</strong> to see the exact <code>&lt;link&gt;</code> &amp; <code>&lt;script&gt;</code> tags!</span>
                         </div>
                         <div class="playground-panels">
                             <div class="code-panel active" id="html-panel-${uniqueId}">
                                 <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
-                                <pre><code style="color:#569cd6;">${escapeHtml(topic.interactiveCode.html) || "// No HTML provided"}</code></pre>
+                                <pre><code style="color:#569cd6;">${escapeHtml(htmlSrc) || "// No HTML provided"}</code></pre>
                             </div>
                             <div class="code-panel" id="css-panel-${uniqueId}">
                                 <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
-                                <pre><code style="color:#d7ba7d;">${escapeHtml(topic.interactiveCode.css) || "/* No CSS provided */"}</code></pre>
+                                <pre><code style="color:#d7ba7d;">${escapeHtml(cssSrc) || "/* No CSS provided */"}</code></pre>
                             </div>
                             <div class="code-panel" id="js-panel-${uniqueId}">
                                 <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
-                                <pre><code style="color:#c586c0;">${escapeHtml(topic.interactiveCode.js) || "// No JavaScript provided"}</code></pre>
+                                <pre><code style="color:#c586c0;">${escapeHtml(jsSrc) || "// No JavaScript provided"}</code></pre>
+                            </div>
+                            <div class="code-panel" id="full-panel-${uniqueId}">
+                                <button class="copy-btn" onclick="copyCode(this)">📋 Copy</button>
+                                <pre><code style="color:#fde68a;">${escapeHtml(fullLinkedHtml)}</code></pre>
                             </div>
                             <iframe class="preview-iframe" id="preview-panel-${uniqueId}" data-srcdoc="${safeIframeSrc}"></iframe>
                         </div>
@@ -2033,6 +2053,117 @@ ${(topic.interactiveCode.js || '').replace(/<\/script>/gi, '<\\/script>')}
             });
         };
 
+        // Builds a real-world copy-ready index.html showing exact <link> and <script> connections
+        function buildLinkedFileCode(html, css, js) {
+            const cleanHtml = (html || '').trim();
+            const hasCss = !!(css && css.trim());
+            const hasJs = !!(js && js.trim());
+            const linkLine = hasCss
+                ? '  <link rel="stylesheet" href="style.css">'
+                : '  <!-- Add <link rel="stylesheet" href="style.css"> here when you add CSS -->';
+            const scriptLine = hasJs
+                ? '  <script src="script.js" defer><\/script>'
+                : '  <!-- Add <script src="script.js" defer><\/script> here when you add JavaScript -->';
+
+            const folderComment = `<!-- 📁 Save these files inside the SAME folder on your PC:
+     my-website/
+     ├── index.html   (this file)${hasCss ? '\n     ├── style.css    (code from CSS tab)' : ''}${hasJs ? '\n     └── script.js    (code from JS tab)' : ''} -->\n`;
+
+            if (/<!doctype|<html[\s>]/i.test(cleanHtml)) {
+                let doc = cleanHtml;
+                if (hasCss && !/<link[^>]+stylesheet/i.test(doc)) {
+                    doc = doc.replace(/<\/head>/i, `${linkLine}\n</head>`);
+                }
+                if (hasJs && !/<script\b[^>]*src=/i.test(doc)) {
+                    doc = doc.replace(/<\/body>/i, `\n${scriptLine}\n</body>`);
+                }
+                return folderComment + doc;
+            }
+
+            const indentedBody = cleanHtml
+                ? cleanHtml.split('\n').map(line => '  ' + line).join('\n')
+                : '  <!-- Page content goes here -->';
+
+            return `${folderComment}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Web Page</title>
+${linkLine}
+</head>
+<body>
+${indentedBody}
+
+${scriptLine}
+</body>
+</html>`;
+        }
+
+        // Renders iframe preview cleanly (handles both HTML snippets and full <!DOCTYPE html> pages)
+        function buildPreviewSrcdoc(html, css, js, includeConsole) {
+            const safeJs = (js || '').replace(/<\/script>/gi, '<\\/script>');
+            const styleBlock = `<style>\n  body { font-family: 'Inter', sans-serif; padding: 14px; margin: 0; color: #0f172a; }\n  ${css || ''}\n</style>`;
+            const consoleScript = includeConsole ? `<script>
+(function(){
+  var origLog = console.log;
+  var box = null;
+  function show(args, isErr) {
+    if (!box) {
+      box = document.createElement('div');
+      box.style.cssText = 'margin-top:14px;padding:10px 12px;background:#0f172a;color:#38bdf8;font-family:Consolas,monospace;font-size:13px;border-radius:8px;white-space:pre-wrap;line-height:1.5;';
+      box.innerHTML = '<div style="color:#94a3b8;font-size:11px;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.5px;">Console Output</div>';
+      document.body.appendChild(box);
+    }
+    var line = document.createElement('div');
+    if (isErr) line.style.color = '#f87171';
+    line.textContent = '> ' + Array.prototype.map.call(args, function(a){
+      try { return typeof a === 'object' && a !== null ? JSON.stringify(a) : String(a); }
+      catch(e) { return String(a); }
+    }).join(' ');
+    box.appendChild(line);
+  }
+  console.log = function(){ origLog.apply(console, arguments); show(arguments, false); };
+  window.onerror = function(msg){ show(['Error: ' + msg], true); };
+})();
+<\/script>` : '';
+            const userScript = safeJs.trim()
+                ? `<script>\ntry {\n${safeJs}\n} catch(err) {\n  console.log('Error: ' + err.message);\n}\n<\/script>`
+                : '';
+
+            const rawHtml = (html || '').trim();
+            if (/<!doctype|<html[\s>]/i.test(rawHtml)) {
+                // Prevent 404 errors for local sample filenames while keeping CSS/JS tabs live
+                let doc = rawHtml
+                    .replace(/<link[^>]+href=["']style\.css["'][^>]*>/gi, '')
+                    .replace(/<script[^>]+src=["'](script|app)\.js["'][^>]*><\/script>/gi, '');
+                if (/<\/head>/i.test(doc)) {
+                    doc = doc.replace(/<\/head>/i, `${styleBlock}\n</head>`);
+                } else {
+                    doc = styleBlock + '\n' + doc;
+                }
+                if (/<\/body>/i.test(doc)) {
+                    doc = doc.replace(/<\/body>/i, `${consoleScript}\n${userScript}\n</body>`);
+                } else {
+                    doc += `\n${consoleScript}\n${userScript}`;
+                }
+                return doc;
+            }
+
+            return `<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+${styleBlock}
+</head>
+<body>
+${rawHtml}
+${consoleScript}
+${userScript}
+</body>
+</html>`;
+        }
+
         window.switchTab = function(uniqueId, targetTab) {
             const playground = document.getElementById(`playground-${uniqueId}`);
             const tabs = playground.querySelectorAll('.playground-tab');
@@ -2041,7 +2172,7 @@ ${(topic.interactiveCode.js || '').replace(/<\/script>/gi, '<\\/script>')}
             tabs.forEach(t => t.classList.remove('active'));
             panels.forEach(p => p.classList.remove('active'));
 
-            const map = { html: 0, css: 1, js: 2, preview: 3 };
+            const map = { html: 0, css: 1, js: 2, full: 3, preview: 4 };
             if (tabs[map[targetTab]]) tabs[map[targetTab]].classList.add('active');
             const targetPanel = document.getElementById(`${targetTab}-panel-${uniqueId}`);
             if (targetPanel) {
@@ -2189,6 +2320,11 @@ ${(topic.interactiveCode.js || '').replace(/<\/script>/gi, '<\\/script>')}
                     <div class="topic-text">${lesson.explanation}</div>`;
 
             if (lesson.playground) {
+                const initialFull = buildLinkedFileCode(
+                    lesson.playground.html || '',
+                    lesson.playground.css || '',
+                    lesson.playground.js || ''
+                );
                 html += `
                     <div class="code-playground ${isSplitView && !isMobileViewport() ? 'split-view' : ''}" id="deep-playground">
                         <div class="playground-header">
@@ -2196,6 +2332,7 @@ ${(topic.interactiveCode.js || '').replace(/<\/script>/gi, '<\\/script>')}
                                 <button class="playground-tab ${currentDeepTab === 'html' ? 'active' : ''}" id="dtab-html" onclick="switchDeepTab('html')">HTML</button>
                                 <button class="playground-tab ${currentDeepTab === 'css' ? 'active' : ''}" id="dtab-css" onclick="switchDeepTab('css')">CSS</button>
                                 <button class="playground-tab ${currentDeepTab === 'js' ? 'active' : ''}" id="dtab-js" onclick="switchDeepTab('js')">JS</button>
+                                <button class="playground-tab full-tab" id="dtab-full" onclick="switchDeepTab('full')">🔗 Full File</button>
                             </div>
                             <div class="pg-actions">
                                 <button class="pg-btn split-view-btn ${isSplitView ? 'split-active' : ''}" id="dsplit-btn" onclick="toggleSplitView()" title="Side-by-Side View">◫ Split</button>
@@ -2203,6 +2340,9 @@ ${(topic.interactiveCode.js || '').replace(/<\/script>/gi, '<\\/script>')}
                                 <button class="pg-btn" onclick="resetDeepPlayground()">↺ Reset</button>
                                 <button class="pg-btn run-btn" id="dtab-preview" onclick="runDeepPlayground()">▶ Run</button>
                             </div>
+                        </div>
+                        <div class="pg-link-bar">
+                            <span>🔗 <strong>Auto-linked here:</strong> Click <strong>🔗 Full File</strong> to see the complete <code>index.html</code> with <code>&lt;link rel="stylesheet" href="style.css"&gt;</code> &amp; <code>&lt;script src="script.js" defer&gt;</code> for your PC!</span>
                         </div>
                         <div class="playground-panels">
                             <div class="code-panel ${currentDeepTab === 'html' ? 'active' : ''}" id="dpanel-html" style="padding:0;">
@@ -2213,6 +2353,9 @@ ${(topic.interactiveCode.js || '').replace(/<\/script>/gi, '<\\/script>')}
                             </div>
                             <div class="code-panel ${currentDeepTab === 'js' ? 'active' : ''}" id="dpanel-js" style="padding:0;">
                                 <textarea class="deep-code-editor" id="deditor-js" spellcheck="false">${escapeHtml(lesson.playground.js || '')}</textarea>
+                            </div>
+                            <div class="code-panel" id="dpanel-full">
+                                <pre><code id="dfull-code" style="color:#fde68a;">${escapeHtml(initialFull)}</code></pre>
                             </div>
                             <iframe class="preview-iframe" id="dpanel-preview"></iframe>
                         </div>
@@ -2240,6 +2383,7 @@ ${(topic.interactiveCode.js || '').replace(/<\/script>/gi, '<\\/script>')}
 
             html += `
                 </div>
+                </div>
                 ${navBar('bottom')}
             </div>`;
 
@@ -2252,6 +2396,15 @@ ${(topic.interactiveCode.js || '').replace(/<\/script>/gi, '<\\/script>')}
 
             closeMobileDrawer();
             updateChromeUI();
+        }
+
+        function refreshDeepFullFile() {
+            const fullEl = document.getElementById('dfull-code');
+            if (!fullEl) return;
+            const h = document.getElementById('deditor-html')?.value || '';
+            const c = document.getElementById('deditor-css')?.value || '';
+            const j = document.getElementById('deditor-js')?.value || '';
+            fullEl.textContent = buildLinkedFileCode(h, c, j);
         }
 
         window.toggleSplitView = function() {
@@ -2269,7 +2422,8 @@ ${(topic.interactiveCode.js || '').replace(/<\/script>/gi, '<\\/script>')}
 
         window.switchDeepTab = function(tab) {
             currentDeepTab = tab;
-            ['html', 'css', 'js'].forEach(t => {
+            if (tab === 'full') refreshDeepFullFile();
+            ['html', 'css', 'js', 'full'].forEach(t => {
                 document.getElementById(`dtab-${t}`)?.classList.toggle('active', t === tab);
                 document.getElementById(`dpanel-${t}`)?.classList.toggle('active', t === tab);
             });
@@ -2281,11 +2435,11 @@ ${(topic.interactiveCode.js || '').replace(/<\/script>/gi, '<\\/script>')}
         window.runDeepPlayground = function(keepCodeVisible) {
             const htmlCode = document.getElementById('deditor-html')?.value || '';
             const cssCode = document.getElementById('deditor-css')?.value || '';
-            const jsCode = (document.getElementById('deditor-js')?.value || '').replace(/<\/script>/gi, '<\\/script>');
+            const jsCode = document.getElementById('deditor-js')?.value || '';
 
             const staySplit = keepCodeVisible || (isSplitView && !isMobileViewport());
             if (!staySplit) {
-                ['html', 'css', 'js'].forEach(t => {
+                ['html', 'css', 'js', 'full'].forEach(t => {
                     document.getElementById(`dtab-${t}`)?.classList.remove('active');
                     document.getElementById(`dpanel-${t}`)?.classList.remove('active');
                 });
@@ -2294,50 +2448,7 @@ ${(topic.interactiveCode.js || '').replace(/<\/script>/gi, '<\\/script>')}
             const iframe = document.getElementById('dpanel-preview');
             if (!iframe) return;
             iframe.classList.add('active');
-
-            iframe.srcdoc = `<!DOCTYPE html>
-<html>
-<head>
-<meta charset="UTF-8">
-<style>
-  body { font-family: 'Inter', sans-serif; padding: 14px; margin: 0; color: #0f172a; }
-  ${cssCode}
-</style>
-</head>
-<body>
-${htmlCode}
-<script>
-(function(){
-  var origLog = console.log;
-  var box = null;
-  function show(args, isErr) {
-    if (!box) {
-      box = document.createElement('div');
-      box.style.cssText = 'margin-top:14px;padding:10px 12px;background:#0f172a;color:#38bdf8;font-family:Consolas,monospace;font-size:13px;border-radius:8px;white-space:pre-wrap;line-height:1.5;';
-      box.innerHTML = '<div style="color:#94a3b8;font-size:11px;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.5px;">Console Output</div>';
-      document.body.appendChild(box);
-    }
-    var line = document.createElement('div');
-    if (isErr) line.style.color = '#f87171';
-    line.textContent = '> ' + Array.prototype.map.call(args, function(a){
-      try { return typeof a === 'object' && a !== null ? JSON.stringify(a) : String(a); }
-      catch(e) { return String(a); }
-    }).join(' ');
-    box.appendChild(line);
-  }
-  console.log = function(){ origLog.apply(console, arguments); show(arguments, false); };
-  window.onerror = function(msg){ show(['Error: ' + msg], true); };
-})();
-<\/script>
-<script>
-try {
-${jsCode}
-} catch(err) {
-  console.log('Error: ' + err.message);
-}
-<\/script>
-</body>
-</html>`;
+            iframe.srcdoc = buildPreviewSrcdoc(htmlCode, cssCode, jsCode, true);
         };
 
         window.resetDeepPlayground = function() {
@@ -2346,6 +2457,7 @@ ${jsCode}
             document.getElementById('deditor-html').value = lesson.playground.html || '';
             document.getElementById('deditor-css').value = lesson.playground.css || '';
             document.getElementById('deditor-js').value = lesson.playground.js || '';
+            refreshDeepFullFile();
             const prevFrame = document.getElementById('dpanel-preview');
             if (prevFrame && (prevFrame.classList.contains('active') || isSplitView)) {
                 runDeepPlayground(isSplitView && !isMobileViewport());
@@ -2353,10 +2465,16 @@ ${jsCode}
         };
 
         window.copyDeepCode = function(btn) {
-            const activePanel = document.querySelector('#deep-playground .code-panel.active textarea');
-            const textToCopy = activePanel
-                ? activePanel.value
-                : (document.getElementById(`deditor-${currentDeepTab}`)?.value || '');
+            let textToCopy = '';
+            if (currentDeepTab === 'full') {
+                refreshDeepFullFile();
+                textToCopy = document.getElementById('dfull-code')?.textContent || '';
+            } else {
+                const activePanel = document.querySelector('#deep-playground .code-panel.active textarea');
+                textToCopy = activePanel
+                    ? activePanel.value
+                    : (document.getElementById(`deditor-${currentDeepTab}`)?.value || '');
+            }
             navigator.clipboard.writeText(textToCopy).then(() => {
                 const orig = btn.innerHTML;
                 btn.innerHTML = '✅ Copied!';
