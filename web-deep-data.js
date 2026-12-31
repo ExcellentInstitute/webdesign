@@ -12,23 +12,30 @@ const webDeepData = [
             {
                 title: "HTML Introduction & Document Structure",
                 defaultTab: "html",
-                explanation: "<strong>HTML (HyperText Markup Language)</strong> is the standard language for creating web pages. Every valid HTML5 page follows a fixed skeleton:<br><br><ul><li><code>&lt;!DOCTYPE html&gt;</code> tells the browser this is an HTML5 document.</li><li><code>&lt;html&gt;</code> is the root container wrapping the entire page.</li><li><code>&lt;head&gt;</code> holds page metadata (title, CSS, fonts) not shown directly on the page.</li><li><code>&lt;body&gt;</code> holds everything visible to the user.</li></ul>",
+                explanation: "<strong>HTML (HyperText Markup Language)</strong> is the skeleton of every web page, and it is also where you <strong>connect your CSS and JavaScript files</strong>:<br><br><ul><li><code>&lt;!DOCTYPE html&gt;</code> tells the browser this is modern HTML5.</li><li><code>&lt;html lang=\"en\"&gt;</code> wraps the entire document.</li><li><code>&lt;head&gt;</code> holds page settings (<code>charset</code>, <code>viewport</code>, <code>&lt;title&gt;</code>) and links external CSS via <code>&lt;link rel=\"stylesheet\" href=\"style.css\"&gt;</code>.</li><li><code>&lt;body&gt;</code> holds everything visible on screen, plus <code>&lt;script src=\"script.js\" defer&gt;&lt;/script&gt;</code> to connect JavaScript.</li></ul>",
                 playground: {
                     html: `<!DOCTYPE html>
 <html lang="en">
 <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>My First Web Page</title>
+  <!-- Connects external CSS file (CSS tab) -->
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <h1>Hello, Web World!</h1>
-  <p>This page is built with clean HTML5 structure.</p>
+  <p id="msg">This page is built with clean HTML5 structure.</p>
+
+  <!-- Connects external JavaScript file (JS tab) -->
+  <script src="script.js" defer><\/script>
 </body>
 </html>`,
                     css: `body { background: #f8fafc; }
 h1 { color: #4f46e5; }`,
-                    js: ``
+                    js: `console.log("index.html + style.css + script.js are all connected!");`
                 },
-                proTip: "Always keep <code>&lt;!DOCTYPE html&gt;</code> on line 1. Without it, browsers fall back to Quirks Mode and CSS layouts can break.",
+                proTip: "Always keep <code>&lt;!DOCTYPE html&gt;</code> on line 1, and put <code>index.html</code>, <code>style.css</code>, and <code>script.js</code> inside the <strong>same folder</strong> on your PC. Click the <strong>🔗 Full File</strong> tab in any lesson to view the complete linked file!",
                 quiz: {
                     question: "Which declaration must appear on the very first line of an HTML5 document?",
                     options: ["<html5>", "<!DOCTYPE html>", "<head version='5'>", "<document type='html'>"],
@@ -743,12 +750,28 @@ pre { background: #0f172a; color: #a5f3fc; padding: 12px; border-radius: 8px; ov
             {
                 title: "CSS Syntax & Three Ways to Add CSS",
                 defaultTab: "css",
-                explanation: "A CSS rule has two parts: a <strong>Selector</strong> (which HTML element to style) and a <strong>Declaration Block</strong> (<code>property: value;</code> pairs inside curly braces).<br><br>Three ways to attach CSS:<br><ul><li><strong>External CSS:</strong> Separate <code>style.css</code> linked via <code>&lt;link rel=\"stylesheet\" href=\"style.css\"&gt;</code> (best practice).</li><li><strong>Internal CSS:</strong> Written inside a <code>&lt;style&gt;</code> tag in the page <code>&lt;head&gt;</code>.</li><li><strong>Inline CSS:</strong> Written directly inside an element's <code>style=\"...\"</code> attribute.</li></ul>",
+                explanation: "A CSS rule has two parts: a <strong>Selector</strong> (which HTML element to style) and a <strong>Declaration Block</strong> (<code>property: value;</code> pairs inside curly braces).<br><br>Three ways to connect CSS to your HTML file (check both the <strong>HTML</strong> and <strong>CSS</strong> tabs below!):<br><ul><li><strong>External CSS (Best Practice):</strong> Put CSS in <code>style.css</code> and call it inside <code>&lt;head&gt;</code> with <code>&lt;link rel=\"stylesheet\" href=\"style.css\"&gt;</code>.</li><li><strong>Internal CSS:</strong> Write CSS inside a <code>&lt;style&gt;...&lt;/style&gt;</code> tag in the page <code>&lt;head&gt;</code>.</li><li><strong>Inline CSS:</strong> Write directly inside an element's <code>style=\"...\"</code> attribute.</li></ul>",
                 playground: {
-                    html: `<h2>CSS Rule Anatomy</h2>
-<p>This paragraph is styled using the CSS tab.</p>
-<p style="color: #dc2626; font-weight: bold;">This line uses Inline CSS, which overrides the stylesheet!</p>`,
-                    css: `/* Selector { property: value; } */
+                    html: `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>3 Ways to Connect CSS</title>
+  <!-- 1. External CSS: calls style.css (CSS tab) -->
+  <link rel="stylesheet" href="style.css">
+  <!-- 2. Internal CSS -->
+  <style>
+    .internal-note { background: #dcfce7; color: #166534; padding: 8px 12px; border-radius: 6px; }
+  </style>
+</head>
+<body>
+  <h2>CSS Rule Anatomy (External style.css)</h2>
+  <p>This paragraph is styled using the external CSS tab via &lt;link&gt;.</p>
+  <p class="internal-note">This line uses Internal CSS inside &lt;style&gt;.</p>
+  <p style="color: #dc2626; font-weight: bold;">This line uses Inline CSS, which overrides both!</p>
+</body>
+</html>`,
+                    css: `/* Saved as style.css and linked via <link rel="stylesheet" href="style.css"> */
 h2 {
   color: #4f46e5;
   border-bottom: 2px solid #c7d2fe;
@@ -1661,13 +1684,26 @@ p { margin: 0; font-size: 16px; line-height: 1.7; color: #475569; }`,
             {
                 title: "JavaScript Introduction, Placement & Output",
                 defaultTab: "js",
-                explanation: "<strong>JavaScript (JS)</strong> brings webpages to life—handling clicks, validating forms, updating HTML dynamically, and fetching live data.<br><br>You can link JS via <code>&lt;script src=\"app.js\" defer&gt;&lt;/script&gt;</code> (best practice). Common ways to display output:<br><ul><li><code>console.log()</code> — prints debug messages to the developer console.</li><li><code>element.textContent</code> / <code>innerHTML</code> — writes directly into the webpage.</li></ul>",
+                explanation: "<strong>JavaScript (JS)</strong> brings webpages to life—handling clicks, validating forms, updating HTML dynamically, and fetching live data.<br><br>How to connect JavaScript to <code>index.html</code> (switch to the <strong>HTML</strong> or <strong>🔗 Full File</strong> tab to see it!):<br><ul><li><strong>External JS (Best Practice):</strong> Put JS in <code>script.js</code> and call it in <code>&lt;head&gt;</code> using <code>&lt;script src=\"script.js\" defer&gt;&lt;/script&gt;</code> (or right before <code>&lt;/body&gt;</code>).</li><li><strong>Internal JS:</strong> Place code directly between <code>&lt;script&gt;...&lt;/script&gt;</code> right before <code>&lt;/body&gt;</code>.</li><li><strong>Output Methods:</strong> Use <code>console.log()</code> for debugging and <code>element.textContent</code> / <code>innerHTML</code> to update the page.</li></ul>",
                 playground: {
-                    html: `<h2 id="title">Waiting for JavaScript...</h2>
-<p id="status"></p>`,
+                    html: `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>JS Connected to HTML</title>
+  <link rel="stylesheet" href="style.css">
+  <!-- Connects script.js (JS tab) & waits for HTML to load -->
+  <script src="script.js" defer><\/script>
+</head>
+<body>
+  <h2 id="title">Waiting for JavaScript...</h2>
+  <p id="status"></p>
+</body>
+</html>`,
                     css: `h2 { color: #4f46e5; margin: 0 0 8px 0; }
 p { color: #059669; font-weight: 600; }`,
-                    js: `// 1. Output to the webpage DOM
+                    js: `// Saved as script.js and linked via <script src="script.js" defer>
+// 1. Output to the webpage DOM
 document.getElementById("title").textContent = "Hello from JavaScript! ⚡";
 document.getElementById("status").innerHTML = "JS executed <strong>successfully</strong>.";
 
