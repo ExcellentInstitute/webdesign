@@ -16,14 +16,57 @@ const webBookData = [
             },
             {
                 heading: "Basics of HTML and Core Tags",
-                text: "HTML uses 'Tags' to tell the browser what to do. Tags act like sandwich bread; they wrap around your text. <br><br>The <code>&lt;h1&gt;</code> tag makes text massive (like a newspaper headline). The <code>&lt;p&gt;</code> tag is for normal paragraphs. Let's see how the skeleton looks in real life!",
-                shortcut: "Use the slider below to see the HTML code, and then slide to the 'Preview' to see what the browser shows!",
+                text: "HTML uses 'Tags' to tell the browser what to do. Tags act like sandwich bread; they wrap around your text. <br><br>Every real webpage starts with <code>&lt;!DOCTYPE html&gt;</code>, has a <code>&lt;head&gt;</code> (for the title and CSS links), and a <code>&lt;body&gt;</code> (for everything visible on screen). The <code>&lt;h1&gt;</code> tag makes a main headline, and <code>&lt;p&gt;</code> makes a normal paragraph.",
+                shortcut: "Click the tabs below (HTML ➔ 🔗 Full File ➔ ▶ Preview) to see both the body snippet and the complete HTML5 page!",
                 interactiveCode: {
                     html: `<h1>Welcome to Excellent Institute!</h1>
 <p>This is my very first website. I am learning HTML tags!</p>
 <p><strong>This text is bold</strong>, and <em>this is italic</em>.</p>`,
                     css: ``,
                     js: ``
+                }
+            },
+            {
+                heading: "How HTML, CSS & JavaScript Connect (3 Files, 1 Folder)",
+                text: "When you build a website on your computer in Notepad or VS Code, you create <strong>3 files inside the SAME folder</strong>: <code>index.html</code>, <code>style.css</code>, and <code>script.js</code>.<br><br>HTML is the master file that calls the other two:<br>1. <strong>Call CSS inside <code>&lt;head&gt;</code>:</strong> <code>&lt;link rel=\"stylesheet\" href=\"style.css\"&gt;</code><br>2. <strong>Call JavaScript inside <code>&lt;head&gt;</code> (with <code>defer</code>) or right before <code>&lt;/body&gt;</code>:</strong> <code>&lt;script src=\"script.js\" defer&gt;&lt;/script&gt;</code><br><br>Check the <strong>HTML</strong>, <strong>CSS</strong>, <strong>JS</strong>, and <strong>🔗 Full File</strong> tabs below to see the exact connection!",
+                shortcut: "Without <link> and <script> inside index.html, the browser will NEVER know your style.css or script.js files exist!",
+                interactiveCode: {
+                    html: `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Connected Website</title>
+  <!-- 1. Connects style.css to this HTML page -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="welcome-card">
+    <h2 id="greeting">HTML + CSS + JS Connected!</h2>
+    <button onclick="sayHello()">Test JS Connection</button>
+  </div>
+
+  <!-- 2. Connects script.js right before </body> -->
+  <script src="script.js" defer><\/script>
+</body>
+</html>`,
+                    css: `.welcome-card {
+  background: #eef2ff;
+  border-left: 5px solid #4f46e5;
+  padding: 20px;
+  border-radius: 10px;
+}
+button {
+  background: #4f46e5;
+  color: white;
+  border: none;
+  padding: 10px 18px;
+  border-radius: 6px;
+  font-weight: bold;
+  cursor: pointer;
+}`,
+                    js: `function sayHello() {
+  document.getElementById("greeting").textContent = "✅ style.css & script.js are both linked!";
+}`
                 }
             },
             {
@@ -112,8 +155,36 @@ const webBookData = [
         topics: [
             {
                 heading: "Types of CSS (Inline, Internal, External)",
-                text: "HTML alone is ugly. We need CSS (Cascading Style Sheets) to paint it! There are 3 ways to use CSS:<br><br>1. <strong>Inline:</strong> Written directly inside the HTML tag (messy).<br>2. <strong>Internal:</strong> Written at the top of the page inside a &lt;style&gt; tag.<br>3. <strong>External:</strong> A completely separate CSS file (The Professional Way!).",
-                shortcut: "External CSS allows you to change the color of 100 web pages at the same time by just editing one file!"
+                text: "HTML alone is plain black-and-white. We connect CSS (Cascading Style Sheets) in 3 ways:<br><br>1. <strong>External CSS (Best Practice):</strong> Put CSS in a separate <code>style.css</code> file and link it inside <code>&lt;head&gt;</code> using <code>&lt;link rel=\"stylesheet\" href=\"style.css\"&gt;</code>.<br>2. <strong>Internal CSS:</strong> Write CSS inside a <code>&lt;style&gt;...&lt;/style&gt;</code> tag in the page's <code>&lt;head&gt;</code>.<br>3. <strong>Inline CSS:</strong> Write directly inside one tag using <code>style=\"color: red;\"</code> (quick override, but messy for big sites).",
+                shortcut: "External CSS lets you change the design of 100 web pages at once by editing just ONE style.css file! Check HTML ➔ CSS ➔ ▶ Preview below.",
+                interactiveCode: {
+                    html: `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>3 Ways to Connect CSS</title>
+  <!-- 1. External CSS (connects style.css from the CSS tab) -->
+  <link rel="stylesheet" href="style.css">
+  <!-- 2. Internal CSS -->
+  <style>
+    .internal-box { background: #dcfce7; color: #166534; padding: 10px; border-radius: 6px; margin: 8px 0; }
+  </style>
+</head>
+<body>
+  <div class="external-box">1. Styled by External CSS (style.css via &lt;link&gt;)</div>
+  <div class="internal-box">2. Styled by Internal CSS (&lt;style&gt; in &lt;head&gt;)</div>
+  <p style="color: #dc2626; font-weight: bold;">3. Styled by Inline CSS (style="..." attribute)</p>
+</body>
+</html>`,
+                    css: `.external-box {
+  background: #e0e7ff;
+  color: #3730a3;
+  padding: 12px;
+  border-radius: 6px;
+  font-weight: bold;
+}`,
+                    js: ``
+                }
             },
             {
                 heading: "Typography & Backgrounds",
@@ -267,22 +338,47 @@ const webBookData = [
         title: "Module 4: JavaScript & Interactivity",
         topics: [
             {
-                heading: "Variables and Data Types",
-                text: "HTML and CSS just sit there. JavaScript is the brain! <br><br><strong>Variables</strong> are like buckets that hold information. We create a bucket using the word <code>let</code>. A variable can hold Text (String), Numbers, or True/False (Boolean).",
-                shortcut: "Slide to the Preview tab. The JavaScript uses 'document.write' to instantly print the math answer on the screen!",
+                heading: "How to Connect JavaScript to HTML (<script> & defer)",
+                text: "Just like CSS uses <code>&lt;link&gt;</code>, HTML connects JavaScript using the <strong><code>&lt;script&gt;</code></strong> tag in two main ways:<br><br>1. <strong>External JS (Professional Way):</strong> Save your JS in <code>script.js</code> and call it from <code>index.html</code> using <code>&lt;script src=\"script.js\" defer&gt;&lt;/script&gt;</code> inside <code>&lt;head&gt;</code> (or right before <code>&lt;/body&gt;</code>).<br>2. <strong>Internal JS:</strong> Write code directly between <code>&lt;script&gt;...&lt;/script&gt;</code> right before <code>&lt;/body&gt;</code>.<br><br><strong>Why <code>defer</code> matters:</strong> If you put <code>&lt;script&gt;</code> in <code>&lt;head&gt;</code> <em>without</em> <code>defer</code>, JS runs before HTML tags exist and <code>getElementById()</code> fails with <code>null</code>!",
+                shortcut: "Golden Rule: Always use <script src=\"script.js\" defer></script> (or place <script> right before </body>) so HTML loads first!",
                 interactiveCode: {
-                    html: `<h2>JavaScript Math:</h2>`,
-                    css: `h2 { color: #333; font-family: sans-serif; }`,
-                    js: `let studentName = "Priya"; // String
-let age = 22; // Number
-let isEnrolled = true; // Boolean
+                    html: `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Linking JavaScript</title>
+  <!-- External JS with 'defer' waits for HTML to load first -->
+  <script src="script.js" defer><\/script>
+</head>
+<body>
+  <h2 id="js-status">Loading...</h2>
+</body>
+</html>`,
+                    css: `#js-status { color: #059669; font-family: sans-serif; }`,
+                    js: `// Runs safely after HTML loads thanks to 'defer'!
+document.getElementById("js-status").textContent = "⚡ script.js connected and running!";`
+                }
+            },
+            {
+                heading: "Variables and Data Types",
+                text: "HTML and CSS just sit there. JavaScript is the brain! <br><br><strong>Variables</strong> are like labeled containers that hold information. We create changeable variables with <code>let</code> and fixed constants with <code>const</code>. A variable can hold Text (String), Numbers, or True/False (Boolean).",
+                shortcut: "Modern JS updates HTML via getElementById(...).innerHTML instead of old document.write() (which can accidentally wipe the page!). Click ▶ Preview to test!",
+                interactiveCode: {
+                    html: `<h2>JavaScript Math:</h2>
+<div id="math-output"></div>`,
+                    css: `h2 { color: #333; font-family: sans-serif; margin-bottom: 8px; }
+#math-output { padding: 12px; background: #eef2ff; border-radius: 8px; font-weight: 600; line-height: 1.6; }`,
+                    js: `const studentName = "Priya"; // String (fixed)
+let age = 22;               // Number
+let isEnrolled = true;      // Boolean
 
 let mathScore = 85;
 let scienceScore = 90;
 let total = mathScore + scienceScore;
 
-document.write("Student: " + studentName + "<br>");
-document.write("Total Marks: " + total);`
+document.getElementById("math-output").innerHTML =
+  "Student: " + studentName + " (Age: " + age + ")<br>" +
+  "Total Marks: " + total;`
                 }
             },
             {
@@ -403,9 +499,34 @@ function activateSystem() {
         title: "Module 6: Responsive Hosting",
         topics: [
             {
-                heading: "Responsive Design (Mobile Friendly)",
-                text: "A website looks great on a giant laptop screen, but what happens when you open it on a tiny mobile phone? It breaks! <br><br>We use a CSS magic spell called <strong>Media Queries</strong>. It detects the size of the user's screen. If the screen is small (like a phone), we can tell the CSS to stack boxes top-to-bottom instead of side-by-side.",
-                shortcut: "Always design for Mobile phones first! 80% of web traffic comes from smartphones."
+                heading: "Responsive Design (Viewport + Media Queries)",
+                text: "A website needs TWO things to be truly mobile-friendly:<br><br>1. <strong>Viewport Meta Tag inside HTML <code>&lt;head&gt;</code>:</strong> <code>&lt;meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\"&gt;</code> (tells phones to match screen width instead of shrinking the desktop page).<br>2. <strong>CSS Media Queries (<code>@media</code>):</strong> Automatically switches a side-by-side desktop row into a stacked mobile column on narrow screens!",
+                shortcut: "Click HTML ➔ CSS ➔ 🔗 Full File ➔ ▶ Preview to see how the viewport tag and @media query work together!",
+                interactiveCode: {
+                    html: `<div class="responsive-row">
+  <div class="r-box">Box 1 (Left on PC)</div>
+  <div class="r-box">Box 2 (Right on PC)</div>
+</div>`,
+                    css: `.responsive-row {
+  display: flex;
+  gap: 12px;
+}
+.r-box {
+  flex: 1;
+  padding: 20px;
+  background: #4f46e5;
+  color: white;
+  font-weight: bold;
+  text-align: center;
+  border-radius: 8px;
+}
+/* Stacks vertically on small screens (<= 480px) */
+@media (max-width: 480px) {
+  .responsive-row { flex-direction: column; }
+  .r-box { background: #10b981; }
+}`,
+                    js: ``
+                }
             },
             {
                 heading: "Hosting Your Website for Free (Netlify)",
