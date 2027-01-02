@@ -1977,7 +1977,7 @@
                     const cssSrc = topic.interactiveCode.css || '';
                     const jsSrc = topic.interactiveCode.js || '';
                     const iframeContent = buildPreviewSrcdoc(htmlSrc, cssSrc, jsSrc, false);
-                    const safeIframeSrc = iframeContent.replace(/"/g, '&quot;');
+                    const safeIframeSrc = iframeContent.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
                     const fullLinkedHtml = buildLinkedFileCode(htmlSrc, cssSrc, jsSrc);
 
                     htmlContent += `
@@ -2040,9 +2040,28 @@
             updateChromeUI();
         }
 
+        function copyTextSafe(text, onDone) {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(onDone).catch(() => fallbackCopy(text, onDone));
+            } else {
+                fallbackCopy(text, onDone);
+            }
+        }
+
+        function fallbackCopy(text, onDone) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.cssText = 'position:fixed;left:-9999px;top:0;';
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); } catch (e) {}
+            document.body.removeChild(ta);
+            if (onDone) onDone();
+        }
+
         window.copyCode = function(btnElement) {
             const codeText = btnElement.nextElementSibling.innerText;
-            navigator.clipboard.writeText(codeText).then(() => {
+            copyTextSafe(codeText, () => {
                 const orig = btnElement.innerHTML;
                 btnElement.innerHTML = "✅ Copied!";
                 btnElement.style.background = "#10b981";
@@ -2072,10 +2091,10 @@
             if (/<!doctype|<html[\s>]/i.test(cleanHtml)) {
                 let doc = cleanHtml;
                 if (hasCss && !/<link[^>]+stylesheet/i.test(doc)) {
-                    doc = doc.replace(/<\/head>/i, `${linkLine}\n</head>`);
+                    doc = doc.replace(/<\/head>/i, () => `${linkLine}\n</head>`);
                 }
                 if (hasJs && !/<script\b[^>]*src=/i.test(doc)) {
-                    doc = doc.replace(/<\/body>/i, `\n${scriptLine}\n</body>`);
+                    doc = doc.replace(/<\/body>/i, () => `\n${scriptLine}\n</body>`);
                 }
                 return folderComment + doc;
             }
@@ -2128,7 +2147,7 @@ ${scriptLine}
 })();
 <\/script>` : '';
             const userScript = safeJs.trim()
-                ? `<script>\ntry {\n${safeJs}\n} catch(err) {\n  console.log('Error: ' + err.message);\n}\n<\/script>`
+                ? `<script>\n${safeJs}\n<\/script>`
                 : '';
 
             const rawHtml = (html || '').trim();
@@ -2138,12 +2157,12 @@ ${scriptLine}
                     .replace(/<link[^>]+href=["']style\.css["'][^>]*>/gi, '')
                     .replace(/<script[^>]+src=["'](script|app)\.js["'][^>]*><\/script>/gi, '');
                 if (/<\/head>/i.test(doc)) {
-                    doc = doc.replace(/<\/head>/i, `${styleBlock}\n</head>`);
+                    doc = doc.replace(/<\/head>/i, () => `${styleBlock}\n</head>`);
                 } else {
                     doc = styleBlock + '\n' + doc;
                 }
                 if (/<\/body>/i.test(doc)) {
-                    doc = doc.replace(/<\/body>/i, `${consoleScript}\n${userScript}\n</body>`);
+                    doc = doc.replace(/<\/body>/i, () => `${consoleScript}\n${userScript}\n</body>`);
                 } else {
                     doc += `\n${consoleScript}\n${userScript}`;
                 }
@@ -2373,7 +2392,7 @@ ${userScript}
                 html += `
                     <div class="deep-quiz-box">
                         <h4>🧠 Quick Exercise</h4>
-                        <div class="deep-quiz-q">${lesson.quiz.question}</div>
+                        <div class="deep-quiz-q">${escapeHtml(lesson.quiz.question)}</div>
                         <div id="deep-quiz-options">
                             ${lesson.quiz.options.map((opt, idx) => `<button class="deep-quiz-opt" onclick="checkDeepQuiz(${idx})">${String.fromCharCode(65 + idx)}. ${escapeHtml(opt)}</button>`).join('')}
                         </div>
@@ -2475,7 +2494,7 @@ ${userScript}
                     ? activePanel.value
                     : (document.getElementById(`deditor-${currentDeepTab}`)?.value || '');
             }
-            navigator.clipboard.writeText(textToCopy).then(() => {
+            copyTextSafe(textToCopy, () => {
                 const orig = btn.innerHTML;
                 btn.innerHTML = '✅ Copied!';
                 setTimeout(() => { btn.innerHTML = orig; }, 1600);
