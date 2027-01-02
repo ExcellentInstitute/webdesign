@@ -29,7 +29,7 @@ const webBookData = [
             {
                 heading: "How HTML, CSS & JavaScript Connect (3 Files, 1 Folder)",
                 text: "When you build a website on your computer in Notepad or VS Code, you create <strong>3 files inside the SAME folder</strong>: <code>index.html</code>, <code>style.css</code>, and <code>script.js</code>.<br><br>HTML is the master file that calls the other two:<br>1. <strong>Call CSS inside <code>&lt;head&gt;</code>:</strong> <code>&lt;link rel=\"stylesheet\" href=\"style.css\"&gt;</code><br>2. <strong>Call JavaScript inside <code>&lt;head&gt;</code> (with <code>defer</code>) or right before <code>&lt;/body&gt;</code>:</strong> <code>&lt;script src=\"script.js\" defer&gt;&lt;/script&gt;</code><br><br>Check the <strong>HTML</strong>, <strong>CSS</strong>, <strong>JS</strong>, and <strong>🔗 Full File</strong> tabs below to see the exact connection!",
-                shortcut: "Without <link> and <script> inside index.html, the browser will NEVER know your style.css or script.js files exist!",
+                shortcut: "Without <code>&lt;link&gt;</code> and <code>&lt;script&gt;</code> inside <code>index.html</code>, the browser will NEVER know your <code>style.css</code> or <code>script.js</code> files exist!",
                 interactiveCode: {
                     html: `<!DOCTYPE html>
 <html lang="en">
@@ -340,7 +340,7 @@ button {
             {
                 heading: "How to Connect JavaScript to HTML (<script> & defer)",
                 text: "Just like CSS uses <code>&lt;link&gt;</code>, HTML connects JavaScript using the <strong><code>&lt;script&gt;</code></strong> tag in two main ways:<br><br>1. <strong>External JS (Professional Way):</strong> Save your JS in <code>script.js</code> and call it from <code>index.html</code> using <code>&lt;script src=\"script.js\" defer&gt;&lt;/script&gt;</code> inside <code>&lt;head&gt;</code> (or right before <code>&lt;/body&gt;</code>).<br>2. <strong>Internal JS:</strong> Write code directly between <code>&lt;script&gt;...&lt;/script&gt;</code> right before <code>&lt;/body&gt;</code>.<br><br><strong>Why <code>defer</code> matters:</strong> If you put <code>&lt;script&gt;</code> in <code>&lt;head&gt;</code> <em>without</em> <code>defer</code>, JS runs before HTML tags exist and <code>getElementById()</code> fails with <code>null</code>!",
-                shortcut: "Golden Rule: Always use <script src=\"script.js\" defer></script> (or place <script> right before </body>) so HTML loads first!",
+                shortcut: "Golden Rule: Always use <code>&lt;script src=\"script.js\" defer&gt;&lt;/script&gt;</code> (or place <code>&lt;script&gt;</code> right before <code>&lt;/body&gt;</code>) so HTML loads first!",
                 interactiveCode: {
                     html: `<!DOCTYPE html>
 <html lang="en">
