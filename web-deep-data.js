@@ -1711,7 +1711,7 @@ document.getElementById("status").innerHTML = "JS executed <strong>successfully<
 console.log("JavaScript is running!");
 console.log("25 + 75 =", 25 + 75);`
                 },
-                proTip: "Add the <code>defer</code> attribute to <code>&lt;script src=\"app.js\" defer&gt;</code> in your <code>&lt;head&gt;</code> so the script waits until the HTML finishes loading before running.",
+                proTip: "Add the <code>defer</code> attribute to <code>&lt;script src=\"script.js\" defer&gt;&lt;/script&gt;</code> in your <code>&lt;head&gt;</code> so the script waits until the HTML finishes loading before running.",
                 quiz: {
                     question: "Which method is best for printing developer debugging messages without interrupting the user?",
                     options: ["alert()", "console.log()", "document.write()", "prompt()"],
